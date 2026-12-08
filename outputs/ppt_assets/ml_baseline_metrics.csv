@@ -1,0 +1,3 @@
+﻿model,test_accuracy,test_macro_f1
+DecisionTree (第5章),0.6725,0.5684
+SVM-RBF (第5章),0.765,0.6377

@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.ultralytics/
+.mplconfig/
+data/
+runs/
+*.log
