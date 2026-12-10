@@ -256,7 +256,7 @@ def render_demo_tab(
         st.subheader("原始监控画面")
         st.image(cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB), use_container_width=True)
     with c2:
-        st.subheader("去雾增强与荧光识别结果")
+        st.subheader("去雾识别结果")
         st.image(cv2.cvtColor(result_bgr, cv2.COLOR_BGR2RGB), use_container_width=True)
 
     st.divider()
@@ -268,7 +268,7 @@ def render_demo_tab(
     m5.metric("端到端耗时", f"{t_dehaze + t_infer:.0f} ms", f"过滤近岸杂物 {filtered_cnt} 个")
 
     if "浓雾" in visibility_label:
-        st.warning("⚠️ 检测到当前处于【浓雾】海况，建议开启去雾增强并重点核查小型浮标与交叉航道船只。")
+        st.warning("⚠️ 检测到当前处于浓雾海况，建议开启去雾增强并重点核查小型浮标与交叉航道船只。")
 
 
 def render_data_tab() -> None:
@@ -384,9 +384,9 @@ def render_overview_tab() -> None:
     st.subheader("小组成员分工")
     st.table(
         [
-            {"角色": "成员 A（数据与传统基线）", "核心工作": "数据集清洗与 8:2 划分、EDA 与 K-means 能见度聚类、PCA + 决策树/SVM 基线对比"},
-            {"角色": "成员 B（深度模型与评估）", "核心工作": "第 8 章自建 CNN 搭建、YOLOv8n 原图/去雾消融微调、独立测试集评估与误差剖析"},
-            {"角色": "成员 C（系统封装与汇报）", "核心工作": "Streamlit 多页面交互系统开发、功能测试、项目说明书撰写与 10 分钟汇报 PPT 制作"},
+            {"成员": "马希伦", "承担角色": "PPT 制作与流程设计", "核心工作": "负责课堂汇报 PPT 制作、系统技术路线与流程图设计"},
+            {"成员": "陈盈", "承担角色": "数据整理与说明书撰写", "核心工作": "负责项目说明书撰写，以及数据集的查找、选择和整理"},
+            {"成员": "刘梓仪", "承担角色": "模型搭建与网站开发", "核心工作": "负责去雾与多代识别模型搭建评估，以及交互式网站开发与部署"},
         ]
     )
 
