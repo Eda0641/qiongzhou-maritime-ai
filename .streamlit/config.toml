@@ -1,42 +1,30 @@
 [server]
 headless = true
 
-# Hallmark · theme: wayfind (platform) · scope: app · v2.0.0
+# Hallmark · Commercial Maritime Intelligence Palette (Alabaster Paper + Deep Slate Ink + Ocean Blue + Signal Rust)
 [theme]
 base = "light"
-primaryColor = "#2952E3"
-backgroundColor = "#EEF1F5"
-secondaryBackgroundColor = "#FCFDFE"
-textColor = "#1A1F2B"
-linkColor = "#2952E3"
-borderColor = "#1A1F2B"
-codeBackgroundColor = "#DFE4EC"
-codeTextColor = "#1A1F2B"
+primaryColor = "#0369A1"
+backgroundColor = "#F7F8FA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+linkColor = "#0369A1"
+borderColor = "#D8DEE6"
+codeBackgroundColor = "#EEF2F6"
+codeTextColor = "#0F172A"
 
-font = "'Chivo Mono':https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap"
-headingFont = "'Chivo Mono':https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap"
-codeFont = "'Chivo Mono':https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap"
+font = "'Source Sans 3':https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap"
+headingFont = "'Bricolage Grotesque':https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
 baseFontSize = 15
-baseRadius = "0px"
-buttonRadius = "0px"
+baseRadius = "6px"
+buttonRadius = "6px"
 showWidgetBorder = true
-showSidebarBorder = true
-paddingTop = "1.2rem"
-paddingBottom = "2rem"
-
-dataframeBorderColor = "#1A1F2B"
-dataframeHeaderBackgroundColor = "#1A1F2B"
-dataframeHeaderTextColor = "#EEF1F5"
-chartCategoricalColors = ["#2952E3", "#1A1F2B", "#D97706", "#5F687B", "#0284C7", "#343B4C", "#8B95A7"]
-
-[theme.sidebar]
-backgroundColor = "#1A1F2B"
-secondaryBackgroundColor = "#2A3142"
-textColor = "#EEF1F5"
-codeBackgroundColor = "#2A3142"
-codeTextColor = "#F5B82E"
-borderColor = "#475066"
-primaryColor = "#2952E3"
-linkColor = "#93B4FF"
+showSidebarBorder = false
 paddingTop = "1rem"
-paddingBottom = "1.5rem"
+paddingBottom = "2.5rem"
+
+dataframeBorderColor = "#D8DEE6"
+dataframeHeaderBackgroundColor = "#0F172A"
+dataframeHeaderTextColor = "#F8FAFC"
+chartCategoricalColors = ["#0369A1", "#0F766E", "#C2410C", "#475569", "#0284C7", "#B45309", "#64748B"]

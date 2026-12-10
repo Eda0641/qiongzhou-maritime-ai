@@ -1,5 +1,5 @@
 """
-琼州海峡海事目标智能识别系统（Hallmark Wayfind 主题版）。
+琼州海峡海事目标智能识别系统（商业级顶部导航 + Hero 布局版）。
 
 启动方式：
     streamlit run app.py
@@ -36,176 +36,243 @@ CLASS_COLORS = {
     "Buoy": (0, 255, 255),            # 荧光黄
 }
 
-WAYFIND_TOKENS_CSS = """
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: wayfind (platform) · scope: app · v2.0.0 */
-/* Critique: Wayfind cool-grey paper (#EEF1F5), blue-black ink (#1A1F2B) 2px square borders, cobalt live accent, amber figures on ink plates; zero radius, zero gradients. */
-/* waive 64: Chivo Mono is the committed Wayfind material face for signage and telemetry labels. */
+NAV_ITEMS = ["巡检演示", "数据剖析", "模型对比", "消融误差", "项目分工"]
+
+COMMERCIAL_STYLES_CSS = """
+/* Hallmark · Commercial Maritime Surveillance Platform · Bricolage Grotesque + Source Sans 3 + IBM Plex Mono */
 <style>
 :root {
-  --color-paper: #EEF1F5;
-  --color-paper-2: #DFE4EC;
-  --color-paper-3: #FCFDFE;
-  --color-ink: #1A1F2B;
-  --color-ink-2: #343B4C;
-  --color-muted: #5F687B;
-  --color-rule: #C2C9D6;
-  --color-ink-rule: #475066;
-  --color-accent: #2952E3;
-  --color-accent-2: #F5B82E;
-  --color-accent-ink: #FCFDFE;
-  --font-display: "Chivo Mono", ui-monospace, monospace;
-  --font-body: var(--font-display);
-  --rule-hair: 1px;
-  --rule-bar: 2px;
+  --bg-page: #F7F8FA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EEF2F6;
+  --bg-ink: #0F172A;
+  --ink-primary: #0F172A;
+  --ink-secondary: #334155;
+  --ink-muted: #64748B;
+  --border-hair: #D8DEE6;
+  --accent-ocean: #0369A1;
+  --accent-signal: #C2410C;
+  --accent-amber: #F59E0B;
+  --font-head: "Bricolage Grotesque", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: "Source Sans 3", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
-.wf-loader {
+
+.comm-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 16px;
-  border: var(--rule-bar) solid var(--color-ink);
-  background: var(--color-ink);
-  color: var(--color-paper);
+  padding: 10px 0 14px 0;
+  border-bottom: 1px solid var(--border-hair);
+  margin-bottom: 14px;
+}
+.comm-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+.comm-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--bg-ink);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+}
+.comm-brand-sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-left: 4px;
+}
+
+.comm-hero-copy {
+  padding: 8px 12px 8px 0;
+}
+.comm-hero-h1 {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: clamp(28px, 3.2vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  margin: 0 0 14px 0;
+  overflow-wrap: break-word;
+}
+.comm-hero-desc {
   font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+  margin: 0 0 20px 0;
+}
+.comm-proof-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-hair);
+}
+.comm-proof-num {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--accent-ocean);
   font-variant-numeric: tabular-nums;
 }
-.wf-loader-left {
+.comm-proof-lbl {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.comm-loader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: var(--bg-ink);
+  color: #F8FAFC;
+  border-radius: 6px;
+  margin: 8px 0;
+  font-family: var(--font-body);
+}
+.comm-loader-left {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.wf-beacon {
-  width: 10px;
-  height: 10px;
-  background: var(--color-accent);
-  flex-shrink: 0;
-  animation: wfStep 0.9s steps(1) infinite;
+.comm-pulse-bar {
+  width: 6px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--accent-ocean);
+  animation: commScan 1.1s ease-in-out infinite alternate;
 }
-@keyframes wfStep {
-  0%, 49% { background: var(--color-accent); }
-  50%, 100% { background: var(--color-accent-2); }
+@keyframes commScan {
+  from { opacity: 0.45; transform: scaleY(0.7); }
+  to { opacity: 1; transform: scaleY(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wf-beacon { animation: none; }
+  .comm-pulse-bar { animation: none; }
 }
-.wf-loader-title {
-  font-weight: 800;
-  font-size: 14px;
-  color: var(--color-paper);
-}
-.wf-loader-sub {
-  font-weight: 400;
-  font-size: 12.5px;
-  color: var(--color-rule);
-}
-.wf-board {
+
+.comm-telemetry {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  border: var(--rule-bar) solid var(--color-ink);
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-family: var(--font-body);
+  background: var(--bg-ink);
+  color: #F8FAFC;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 10px;
   font-variant-numeric: tabular-nums;
-  margin-top: 8px;
 }
 @media (max-width: 900px) {
-  .wf-board {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .comm-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.wf-cell {
-  padding: 14px 16px;
-  border-right: var(--rule-hair) solid var(--color-ink-rule);
-  border-bottom: var(--rule-hair) solid var(--color-ink-rule);
-  min-width: 0;
+.comm-t-cell {
+  padding: 16px 18px;
+  border-right: 1px solid #1E293B;
 }
-.wf-cell:last-child {
-  border-right: none;
-}
-.wf-cell-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-rule);
+.comm-t-cell:last-child { border-right: none; }
+.comm-t-label {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: #94A3B8;
   margin-bottom: 6px;
 }
-.wf-cell-val {
+.comm-t-val {
+  font-family: var(--font-mono);
   font-size: 22px;
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--color-accent-2);
-  overflow-wrap: break-word;
+  font-weight: 600;
+  color: #FBBF24;
+  line-height: 1.15;
 }
-.wf-cell-sub {
+.comm-t-cell--primary .comm-t-val {
+  color: #FFFFFF;
+}
+.comm-t-sub {
+  font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 400;
-  color: var(--color-paper);
-  margin-top: 4px;
+  color: #CBD5E1;
+  margin-top: 5px;
 }
-.wf-cell--live .wf-cell-val {
-  color: var(--color-paper);
-}
-.wf-live-tag {
-  display: inline-block;
-  padding: 1px 6px;
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-  font-size: 11px;
-  font-weight: 500;
-  margin-top: 6px;
+
+.comm-footer {
+  margin-top: 40px;
+  padding: 18px 0 6px 0;
+  border-top: 1px solid var(--border-hair);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-muted);
 }
 </style>
 """
 
-WAYFIND_LOADER_HTML = WAYFIND_TOKENS_CSS + """
-<div class="wf-loader" role="status" aria-live="polite">
-  <div class="wf-loader-left">
-    <span class="wf-beacon" aria-hidden="true"></span>
+LOADER_HTML = COMMERCIAL_STYLES_CSS + """
+<div class="comm-loader" role="status" aria-live="polite">
+  <div class="comm-loader-left">
+    <span class="comm-pulse-bar" aria-hidden="true"></span>
     <div>
-      <div class="wf-loader-title">海事视觉检测板扫描中</div>
-      <div class="wf-loader-sub">正在评估航道能见度并定位船只与小型浮标目标</div>
+      <div style="font-weight:600;font-size:14px;">正在执行海事图像分析与目标定位</div>
+      <div style="font-size:12.5px;color:#94A3B8;">依次运行能见度评估、去雾增强、目标检测与航道围栏过滤</div>
     </div>
   </div>
-  <div class="wf-loader-sub">CPU 实时推理</div>
+  <div style="font-family:var(--font-mono);font-size:12px;color:#94A3B8;">CPU INFERENCE</div>
 </div>
 """
 
 
-def build_telemetry_board_html(
+def build_telemetry_html(
     visibility_label: str,
     fog_score: float,
     counts: dict[str, int],
     latency_ms: float,
     filtered_cnt: int,
 ) -> str:
-    """生成 Wayfind 站牌式深色墨底（Amber on Ink）海事遥测数据板。"""
     vis_safe = html.escape(visibility_label)
-    return WAYFIND_TOKENS_CSS + f"""
-<div class="wf-board">
-  <div class="wf-cell wf-cell--live">
-    <div class="wf-cell-label">能见度等级</div>
-    <div class="wf-cell-val">{vis_safe}</div>
-    <div class="wf-live-tag">雾指数 {fog_score}</div>
+    return COMMERCIAL_STYLES_CSS + f"""
+<div class="comm-telemetry">
+  <div class="comm-t-cell comm-t-cell--primary">
+    <div class="comm-t-label">能见度等级</div>
+    <div class="comm-t-val">{vis_safe}</div>
+    <div class="comm-t-sub">雾指数 {fog_score}</div>
   </div>
-  <div class="wf-cell">
-    <div class="wf-cell-label">货船 (Cargo)</div>
-    <div class="wf-cell-val">{counts['Cargo_ship']} 艘</div>
-    <div class="wf-cell-sub">航道货轮监测</div>
+  <div class="comm-t-cell">
+    <div class="comm-t-label">货船 (Cargo)</div>
+    <div class="comm-t-val">{counts['Cargo_ship']} 艘</div>
+    <div class="comm-t-sub">航道货轮监测</div>
   </div>
-  <div class="wf-cell">
-    <div class="wf-cell-label">客船 (Passenger)</div>
-    <div class="wf-cell-val">{counts['Passenger_ship']} 艘</div>
-    <div class="wf-cell-sub">客滚通航监测</div>
+  <div class="comm-t-cell">
+    <div class="comm-t-label">客船 (Passenger)</div>
+    <div class="comm-t-val">{counts['Passenger_ship']} 艘</div>
+    <div class="comm-t-sub">客滚通航监测</div>
   </div>
-  <div class="wf-cell">
-    <div class="wf-cell-label">小型浮标 (Buoy)</div>
-    <div class="wf-cell-val">{counts['Buoy']} 个</div>
-    <div class="wf-cell-sub">助航标志监测</div>
+  <div class="comm-t-cell">
+    <div class="comm-t-label">小型浮标 (Buoy)</div>
+    <div class="comm-t-val">{counts['Buoy']} 个</div>
+    <div class="comm-t-sub">助航标志监测</div>
   </div>
-  <div class="wf-cell">
-    <div class="wf-cell-label">端到端耗时</div>
-    <div class="wf-cell-val">{latency_ms:.0f} ms</div>
-    <div class="wf-cell-sub">已屏蔽杂物 {filtered_cnt} 个</div>
+  <div class="comm-t-cell">
+    <div class="comm-t-label">端到端耗时</div>
+    <div class="comm-t-val">{latency_ms:.0f} ms</div>
+    <div class="comm-t-sub">已屏蔽杂物 {filtered_cnt} 个</div>
   </div>
 </div>
 """
@@ -294,27 +361,128 @@ def select_matched_weight(dehaze_method: str) -> tuple[Path | None, str]:
     return None, "未找到模型文件"
 
 
-def render_demo_tab(
-    dehaze_method: str,
-    conf_thres: float,
-    enable_roi: bool,
-    top_ignore: float,
-    bot_ignore: float,
-) -> None:
-    """子页 1：智能巡检现场演示。"""
-    col_in, col_sample = st.columns([2, 1], vertical_alignment="bottom")
-    with col_in:
-        uploaded = st.file_uploader("上传港口监控图像 (JPG / PNG)", type=["jpg", "jpeg", "png"])
-    with col_sample:
-        test_dir = ROOT_DIR / "data" / "yolo_raw" / "images" / "test"
-        demo_dir = ROOT_DIR / "demo_samples"
-        sample_dir = test_dir if test_dir.exists() else demo_dir
-        sample_files = sorted(sample_dir.glob("*.jpg"))[:30] if sample_dir.exists() else []
-        chosen_sample = st.selectbox(
-            "或从测试样本抽样",
-            options=[None] + sample_files,
-            format_func=lambda p: "请选择测试集样本..." if p is None else p.name,
-        )
+def render_top_navbar() -> str:
+    """在页面最上方渲染商业级品牌标识与顶部索引栏（无左右边栏）。"""
+    st.html(
+        COMMERCIAL_STYLES_CSS
+        + """
+        <div class="comm-topbar">
+          <div class="comm-brand">
+            <span class="comm-brand-mark">QZ</span>
+            <span>琼州智眸</span>
+            <span class="comm-brand-sub">琼州海峡海事目标识别平台</span>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:12px;color:var(--ink-muted);">
+            Cargo / Passenger / Buoy
+          </div>
+        </div>
+        """
+    )
+    active = st.segmented_control(
+        "页面导航索引",
+        options=NAV_ITEMS,
+        default="巡检演示",
+        key="top_nav",
+        label_visibility="collapsed",
+        width="stretch",
+    )
+    return active or "巡检演示"
+
+
+def render_hero_section() -> None:
+    """商业官网首屏 Hero 区：左文右图，开屏即见核心价值与真实效果对比。"""
+    with st.container(border=True):
+        col_left, col_right = st.columns([1.15, 1.0], gap="large", vertical_alignment="center")
+        with col_left:
+            st.html(
+                COMMERCIAL_STYLES_CSS
+                + """
+                <div class="comm-hero-copy">
+                  <h1 class="comm-hero-h1">琼州海峡海事目标智能识别系统</h1>
+                  <p class="comm-hero-desc">
+                    针对琼州海峡通航密集、大雾频发、船只相互遮挡及近岸杂物干扰等海事监管痛点，本项目选用琼州海峡港口实景监控数据集
+                    （共 1,752 张高清图像，含货船、客船与小型浮标三类目标），按 8:2 划分训练集与验证集并保留独立测试集开展盲测。
+                    系统融合暗通道先验与 CLAHE 自适应去雾增强，依次构建传统机器学习基线、自建轻量 CNN 与微调 YOLOv8n 检测模型，
+                    并引入航道电子围栏（ROI）过滤近岸误检，实现了从能见度评估到目标精准识别的完整工程验证。
+                  </p>
+                  <div class="comm-proof-strip">
+                    <div>
+                      <div class="comm-proof-num">1,752 张</div>
+                      <div class="comm-proof-lbl">实景高清监控图像</div>
+                    </div>
+                    <div>
+                      <div class="comm-proof-num">94.42%</div>
+                      <div class="comm-proof-lbl">自建 CNN 切片分类精度</div>
+                    </div>
+                    <div>
+                      <div class="comm-proof-num">+3.6%</div>
+                      <div class="comm-proof-lbl">去雾后检测查准率提升</div>
+                    </div>
+                  </div>
+                </div>
+                """
+            )
+        with col_right:
+            hero_img = ROOT_DIR / "outputs" / "ppt_assets" / "dehaze_comparison_sample.png"
+            fallback_img = ROOT_DIR / "demo_samples" / "pic_group4__sgp0703(1).jpg"
+            preview_path = hero_img if hero_img.exists() else fallback_img
+            if preview_path.exists():
+                st.image(
+                    str(preview_path),
+                    caption="真实浓雾监控去雾增强实景对比",
+                    alt="琼州海峡浓雾监控画面去雾前后对比图",
+                    width="stretch",
+                )
+
+
+def render_demo_page() -> None:
+    """子页 1：Hero 首屏展示 + 顶部内联控制台 + 在线巡检工作台。"""
+    render_hero_section()
+
+    st.subheader("在线海事视觉巡检工作台")
+    with st.container(border=True):
+        c_mode, c_conf, c_roi = st.columns([1.6, 1.0, 1.0], gap="medium", vertical_alignment="bottom")
+        with c_mode:
+            dehaze_mode_labels = {
+                "dcp_clahe": "暗通道+CLAHE",
+                "dcp": "暗通道",
+                "clahe": "CLAHE",
+                "none": "关闭去雾",
+            }
+            dehaze_method = st.segmented_control(
+                "去雾增强模式（自动匹配对应识别模型）",
+                options=["dcp_clahe", "dcp", "clahe", "none"],
+                default="dcp_clahe",
+                format_func=lambda x: dehaze_mode_labels[x],
+            )
+            if dehaze_method is None:
+                dehaze_method = "dcp_clahe"
+        with c_conf:
+            conf_thres = st.slider("检测置信度阈值", 0.10, 0.85, 0.30, 0.05)
+        with c_roi:
+            enable_roi = st.toggle("启用航道 ROI 过滤近岸杂物", value=False)
+
+        top_ignore, bot_ignore = 0.10, 0.15
+        if enable_roi:
+            r1, r2 = st.columns(2)
+            with r1:
+                top_ignore = st.slider("顶部屏蔽比例（远岸/天空）", 0.0, 0.4, 0.10, 0.05)
+            with r2:
+                bot_ignore = st.slider("底部屏蔽比例（近岸码头杂物）", 0.0, 0.4, 0.15, 0.05)
+
+        col_in, col_sample = st.columns([2, 1], vertical_alignment="bottom")
+        with col_in:
+            uploaded = st.file_uploader("上传港口监控图像 (JPG / PNG)", type=["jpg", "jpeg", "png"])
+        with col_sample:
+            test_dir = ROOT_DIR / "data" / "yolo_raw" / "images" / "test"
+            demo_dir = ROOT_DIR / "demo_samples"
+            sample_dir = test_dir if test_dir.exists() else demo_dir
+            sample_files = sorted(sample_dir.glob("*.jpg"))[:30] if sample_dir.exists() else []
+            chosen_sample = st.selectbox(
+                "或从测试样本抽样",
+                options=[None] + sample_files,
+                format_func=lambda p: "请选择测试集样本..." if p is None else p.name,
+            )
 
     img_bgr: np.ndarray | None = None
     if uploaded is not None:
@@ -324,7 +492,7 @@ def render_demo_tab(
         img_bgr = cv2.imread(str(chosen_sample))
 
     if img_bgr is None:
-        st.info("请在上方上传一张琼州海峡监控图片，或从测试样本中抽取一张开始识别。", icon=":material/radar:")
+        st.info("请在上方工作台上传一张琼州海峡监控图片，或从测试样本中抽取一张开始识别。", icon=":material/radar:")
         return
 
     matched_weight, matched_desc = select_matched_weight(dehaze_method)
@@ -333,7 +501,7 @@ def render_demo_tab(
     t_infer = 0.0
 
     loader_slot = st.empty()
-    loader_slot.html(WAYFIND_LOADER_HTML)
+    loader_slot.html(LOADER_HTML)
 
     with st.status("正在执行海事图像智能巡检流水线...", expanded=True) as status:
         st.write(f"1. **图像校验**：已读取监控画面（分辨率 `{img_bgr.shape[1]}×{img_bgr.shape[0]}`）")
@@ -385,28 +553,26 @@ def render_demo_tab(
 
     loader_slot.empty()
 
-    c1, c2 = st.columns(2)
+    c1, c2 = st.columns(2, gap="medium")
     with c1:
-        with st.container(border=True):
-            st.subheader("原始监控画面")
-            st.image(
-                cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB),
-                caption="未经去雾处理的原始港口监控输入",
-                alt="原始港口监控画面",
-                width="stretch",
-            )
+        st.subheader("原始监控画面")
+        st.image(
+            cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB),
+            caption="未经去雾处理的原始港口监控输入",
+            alt="原始港口监控画面",
+            width="stretch",
+        )
     with c2:
-        with st.container(border=True):
-            st.subheader("去雾增强与荧光识别结果")
-            st.image(
-                cv2.cvtColor(result_bgr, cv2.COLOR_BGR2RGB),
-                caption="荧光青：货船 / 荧光绿：客船 / 荧光黄：小型浮标",
-                alt="去雾增强与荧光标注检测结果画面",
-                width="stretch",
-            )
+        st.subheader("去雾增强与荧光识别结果")
+        st.image(
+            cv2.cvtColor(result_bgr, cv2.COLOR_BGR2RGB),
+            caption="荧光青：货船 / 荧光绿：客船 / 荧光黄：小型浮标",
+            alt="去雾增强与荧光标注检测结果画面",
+            width="stretch",
+        )
 
     st.html(
-        build_telemetry_board_html(
+        build_telemetry_html(
             visibility_label=visibility_label,
             fog_score=fog_before["fog_score"],
             counts=counts,
@@ -423,9 +589,9 @@ def render_demo_tab(
         )
 
 
-def render_data_tab() -> None:
+def render_data_page() -> None:
     """子页 2：数据集与三大海事难点剖析。"""
-    st.subheader("数据集构成与真实场景三大难点")
+    st.header("数据集构成与真实场景三大难点")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("总有效图像", "1,752 张", "1920×1080 高清")
     c2.metric("训练集 (80%)", "1,148 张", "来自 1+2+3 组")
@@ -433,7 +599,7 @@ def render_data_tab() -> None:
     c4.metric("独立测试集", "318 张", "第 4 组盲测")
 
     assets_dir = ROOT_DIR / "outputs" / "ppt_assets"
-    col_a, col_b = st.columns(2)
+    col_a, col_b = st.columns(2, gap="large")
     with col_a:
         if (assets_dir / "class_distribution.png").exists():
             st.image(
@@ -466,11 +632,11 @@ def render_data_tab() -> None:
             )
 
 
-def render_classification_tab() -> None:
+def render_classification_page() -> None:
     """子页 3：多代分类模型演进对比。"""
     assets_dir = ROOT_DIR / "outputs" / "ppt_assets"
 
-    st.subheader("目标切片三代分类模型演进（1,200 个独立测试切片）")
+    st.header("目标切片三代分类模型演进（1,200 个独立测试切片）")
     cls_name_map = {
         "DecisionTree (第5章)": "决策树 (DecisionTree)",
         "SVM-RBF (第5章)": "支持向量机 (SVM-RBF)",
@@ -490,7 +656,7 @@ def render_classification_tab() -> None:
         ]
         st.dataframe(display_cls_rows, width="stretch", hide_index=True)
 
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3 = st.columns(3, gap="medium")
     with c1:
         if (assets_dir / "pca_feature_projection.png").exists():
             st.image(
@@ -517,17 +683,18 @@ def render_classification_tab() -> None:
             )
 
 
-def render_ablation_tab() -> None:
+def render_ablation_page() -> None:
     """子页 4：目标检测消融实验与浓雾错误样本剖析。"""
     assets_dir = ROOT_DIR / "outputs" / "ppt_assets"
     err_dir = ROOT_DIR / "outputs" / "error_analysis"
 
-    st.subheader("1. 目标检测消融实验：标准原图 vs 去雾增强")
-    st.markdown(
-        "- **标准原图微调模型**：在原始监控图上微调，保留完整原始纹理，综合定位精度与查全率更高，适合晴朗或轻雾天气。\n"
-        "- **去雾增强微调模型**：在 DCP+CLAHE 去雾图上微调，显著抑制雾天背景干扰，**查准率提升 +3.6%（0.6466 → 0.6826）**，适合浓雾天减少误报。\n"
-        "- **系统自动匹配策略**：用户在左侧栏切换去雾预处理时，系统会自动调用训练域一致的模型权重，确保前后处理一致。"
-    )
+    st.header("目标检测消融实验：标准原图 vs 去雾增强")
+    with st.container(border=True):
+        st.markdown(
+            "- **标准原图微调模型**：在原始监控图上微调，保留完整原始纹理，综合定位精度与查全率更高，适合晴朗或轻雾天气。\n"
+            "- **去雾增强微调模型**：在 DCP+CLAHE 去雾图上微调，显著抑制雾天背景干扰，**查准率提升 +3.6%（0.6466 → 0.6826）**，适合浓雾天减少误报。\n"
+            "- **系统自动匹配策略**：用户在工作台切换去雾预处理时，系统会自动调用训练域一致的模型权重，确保前后处理一致。"
+        )
     det_weight_map = {
         "detector_raw.pt": "标准原图微调模型",
         "detector_dehazed.pt": "去雾增强微调模型",
@@ -548,7 +715,7 @@ def render_ablation_tab() -> None:
 
     compare_imgs = sorted(err_dir.glob("compare_*.png"))[:3] if err_dir.exists() else []
     if compare_imgs:
-        st.subheader("2. 浓雾测试集典型对比与错误样本剖析")
+        st.subheader("浓雾测试集典型对比与错误样本剖析")
         st.caption("图例说明：荧光青 [C] = 货船，荧光绿 [P] = 客船，荧光黄 [B] = 小型浮标（采用紧凑防遮挡标签）")
         for img_p in compare_imgs:
             st.image(
@@ -559,20 +726,21 @@ def render_ablation_tab() -> None:
             )
 
 
-def render_overview_tab() -> None:
+def render_overview_page() -> None:
     """子页 5：项目背景、技术架构与团队分工。"""
-    st.subheader("项目背景与工程架构")
-    st.markdown(
-        """
-        1. **目标用户与价值**：服务于琼州海峡港口海事监控中心值班员与航道安全调度员，辅助大雾、高密度通航环境下的船只与航标实时监管。
-        2. **三大核心难点与对应解法**：
-           - **极端大雾多** → 暗通道先验（DCP）+ CLAHE 自适应去雾增强 + K-means 能见度分级；
-           - **船只相互遮挡与小型浮标漏检** → 预训练 YOLOv8n 迁移微调 + 高对比度荧光标注；
-           - **近岸杂物干扰多** → 航道电子围栏（ROI）空间过滤机制。
-        3. **完整开发流程**：
-           `原始监控输入` → `雾浓度量化评估` → `去雾增强预处理` → `匹配检测器推理` → `ROI 围栏过滤` → `结果可视化与通航风险提示`。
-        """
-    )
+    st.header("项目背景与工程架构")
+    with st.container(border=True):
+        st.markdown(
+            """
+            1. **目标用户与价值**：服务于琼州海峡港口海事监控中心值班员与航道安全调度员，辅助大雾、高密度通航环境下的船只与航标实时监管。
+            2. **三大核心难点与对应解法**：
+               - **极端大雾多** → 暗通道先验（DCP）+ CLAHE 自适应去雾增强 + K-means 能见度分级；
+               - **船只相互遮挡与小型浮标漏检** → 预训练 YOLOv8n 迁移微调 + 高对比度荧光标注；
+               - **近岸杂物干扰多** → 航道电子围栏（ROI）空间过滤机制。
+            3. **完整开发流程**：
+               `原始监控输入` → `雾浓度量化评估` → `去雾增强预处理` → `匹配检测器推理` → `ROI 围栏过滤` → `结果可视化与通航风险提示`。
+            """
+        )
     st.subheader("小组成员分工")
     st.dataframe(
         [
@@ -585,66 +753,41 @@ def render_overview_tab() -> None:
     )
 
 
+def render_footer() -> None:
+    """商业官网底部栏。"""
+    st.html(
+        COMMERCIAL_STYLES_CSS
+        + """
+        <footer class="comm-footer">
+          <div>琼州智眸 | 琼州海峡海事目标智能识别系统</div>
+          <div>项目成员：马希伦 / 陈盈 / 刘梓仪</div>
+        </footer>
+        """
+    )
+
+
 def main() -> None:
     st.set_page_config(
-        page_title="琼州海峡海事目标智能识别系统",
+        page_title="琼州智眸 | 琼州海峡海事目标智能识别系统",
         page_icon=":material/anchor:",
         layout="wide",
+        initial_sidebar_state="collapsed",
     )
 
-    st.title("琼州海峡海事目标智能识别系统")
-    st.caption(
-        "针对琼州海峡通航密集、大雾频发、船只相互遮挡及近岸杂物干扰等海事监管痛点，本项目选用琼州海峡港口实景监控数据集"
-        "（共 1,752 张高清图像，含货船、客船与小型浮标三类目标），按 8:2 划分训练集与验证集并保留独立测试集开展盲测。"
-        "系统融合暗通道先验与 CLAHE 自适应去雾增强，依次构建传统机器学习基线、自建轻量 CNN 与微调 YOLOv8n 检测模型，"
-        "并引入航道电子围栏（ROI）过滤近岸误检，实现了从能见度评估到目标精准识别的完整工程验证。"
-    )
+    active_page = render_top_navbar()
 
-    with st.sidebar:
-        st.header("海事值班控制台")
-        dehaze_mode_labels = {
-            "dcp_clahe": "暗通道+CLAHE",
-            "dcp": "暗通道",
-            "clahe": "CLAHE",
-            "none": "关闭去雾",
-        }
-        dehaze_method = st.segmented_control(
-            "去雾增强模式（自动匹配模型）",
-            options=["dcp_clahe", "dcp", "clahe", "none"],
-            default="dcp_clahe",
-            format_func=lambda x: dehaze_mode_labels[x],
-        )
-        if dehaze_method is None:
-            dehaze_method = "dcp_clahe"
+    if active_page == "巡检演示":
+        render_demo_page()
+    elif active_page == "数据剖析":
+        render_data_page()
+    elif active_page == "模型对比":
+        render_classification_page()
+    elif active_page == "消融误差":
+        render_ablation_page()
+    elif active_page == "项目分工":
+        render_overview_page()
 
-        conf_thres = st.slider("检测置信度阈值", 0.10, 0.85, 0.30, 0.05)
-
-        st.divider()
-        st.subheader("航道电子围栏 (ROI)")
-        enable_roi = st.toggle("启用 ROI 过滤近岸杂物", value=False)
-        top_ignore = st.slider("顶部屏蔽比例（远岸/天空）", 0.0, 0.4, 0.10, 0.05, disabled=not enable_roi)
-        bot_ignore = st.slider("底部屏蔽比例（近岸码头杂物）", 0.0, 0.4, 0.15, 0.05, disabled=not enable_roi)
-
-    tab_demo, tab_data, tab_cls, tab_ablation, tab_overview = st.tabs(
-        [
-            ":material/radar: 巡检演示",
-            ":material/bar_chart: 数据剖析",
-            ":material/science: 模型对比",
-            ":material/compare: 消融误差",
-            ":material/groups: 项目分工",
-        ]
-    )
-
-    with tab_demo:
-        render_demo_tab(dehaze_method, conf_thres, enable_roi, top_ignore, bot_ignore)
-    with tab_data:
-        render_data_tab()
-    with tab_cls:
-        render_classification_tab()
-    with tab_ablation:
-        render_ablation_tab()
-    with tab_overview:
-        render_overview_tab()
+    render_footer()
 
 
 if __name__ == "__main__":
