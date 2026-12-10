@@ -1,8 +1,9 @@
 """
-琼州海峡海事目标智能识别系统（Streamlit 多页面导引版）。
+琼州海峡海事目标智能识别系统（海图与海事值班台风格）。
 
 启动方式：
-    streamlit run app/main.py
+    streamlit run app.py
+    或 streamlit run app/main.py
 """
 
 from __future__ import annotations
@@ -34,44 +35,61 @@ CLASS_COLORS = {
     "Buoy": (0, 255, 255),            # 荧光黄
 }
 
-CUTE_LOADER_HTML = """
+RADAR_LOADER_HTML = """
 <style>
-@keyframes bobbing {
-  0%, 100% { transform: translateY(0px) rotate(-2deg); }
-  50% { transform: translateY(-6px) rotate(2deg); }
+@keyframes radarSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
-@keyframes waveMove {
-  0% { transform: translateX(0px); }
-  50% { transform: translateX(-10px); }
-  100% { transform: translateX(0px); }
+@keyframes pulseRing {
+  0% { opacity: 0.75; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(1.25); }
 }
-.maritime-loader-box {
+.vts-loader {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #e0f7fa 0%, #e8f5e9 100%);
-  border: 1px solid #b2ebf2;
+  padding: 12px 16px;
+  border-radius: 4px;
+  background: #0B192C;
+  border: 1px solid #1E3A5F;
+  color: #F1F5F9;
   margin-bottom: 10px;
 }
-.cute-boat {
-  font-size: 32px;
-  display: inline-block;
-  animation: bobbing 1.4s ease-in-out infinite;
+.vts-radar {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid #38BDF8;
+  background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(11,25,44,0.9) 70%);
+  overflow: hidden;
+  flex-shrink: 0;
 }
-.cute-wave {
-  font-size: 14px;
-  color: #00796b;
+.vts-radar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, rgba(56,189,248,0.65) 0deg 55deg, transparent 55deg 360deg);
+  animation: radarSweep 1.3s linear infinite;
+}
+.vts-title {
   font-weight: 600;
-  animation: waveMove 2s ease-in-out infinite;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: #F8FAFC;
+}
+.vts-sub {
+  font-size: 12.5px;
+  color: #94A3B8;
+  margin-top: 2px;
 }
 </style>
-<div class="maritime-loader-box">
-  <span class="cute-boat">⛵</span>
+<div class="vts-loader">
+  <div class="vts-radar"></div>
   <div>
-    <div style="font-weight:700;color:#004d40;font-size:15px;">海事巡检小船正在破浪识别中...</div>
-    <div class="cute-wave">🌊 正在扫描海面目标与能见度，请稍候</div>
+    <div class="vts-title">海事视觉雷达扫描中</div>
+    <div class="vts-sub">正在评估航道能见度并定位船只与小型浮标目标</div>
   </div>
 </div>
 """
@@ -134,10 +152,10 @@ def draw_detections(
         cv2.rectangle(canvas, (x1, y1), (x2, y2), color, 3)
 
         label = f"{cls_name} {conf:.2f}"
-        (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
+        (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.58, 2)
         text_y = max(th + 8, y1)
         cv2.rectangle(canvas, (x1, text_y - th - 8), (x1 + tw + 8, text_y), color, -1)
-        cv2.putText(canvas, label, (x1 + 4, text_y - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2)
+        cv2.putText(canvas, label, (x1 + 4, text_y - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.58, (0, 0, 0), 2)
     return canvas
 
 
@@ -168,19 +186,20 @@ def render_demo_tab(
     bot_ignore: float,
 ) -> None:
     """子页 1：智能巡检现场演示。"""
-    col_in, col_sample = st.columns([2, 1])
-    with col_in:
-        uploaded = st.file_uploader("上传港口监控图像 (JPG / PNG)", type=["jpg", "jpeg", "png"])
-    with col_sample:
-        test_dir = ROOT_DIR / "data" / "yolo_raw" / "images" / "test"
-        demo_dir = ROOT_DIR / "demo_samples"
-        sample_dir = test_dir if test_dir.exists() else demo_dir
-        sample_files = sorted(sample_dir.glob("*.jpg"))[:30] if sample_dir.exists() else []
-        chosen_sample = st.selectbox(
-            "或直接抽样测试图片",
-            options=[None] + sample_files,
-            format_func=lambda p: "请选择测试集样本..." if p is None else p.name,
-        )
+    with st.container(border=True):
+        col_in, col_sample = st.columns([2, 1], vertical_alignment="bottom")
+        with col_in:
+            uploaded = st.file_uploader("上传港口监控图像 (JPG / PNG)", type=["jpg", "jpeg", "png"])
+        with col_sample:
+            test_dir = ROOT_DIR / "data" / "yolo_raw" / "images" / "test"
+            demo_dir = ROOT_DIR / "demo_samples"
+            sample_dir = test_dir if test_dir.exists() else demo_dir
+            sample_files = sorted(sample_dir.glob("*.jpg"))[:30] if sample_dir.exists() else []
+            chosen_sample = st.selectbox(
+                "或从测试样本抽样",
+                options=[None] + sample_files,
+                format_func=lambda p: "请选择测试集样本..." if p is None else p.name,
+            )
 
     img_bgr: np.ndarray | None = None
     if uploaded is not None:
@@ -190,7 +209,7 @@ def render_demo_tab(
         img_bgr = cv2.imread(str(chosen_sample))
 
     if img_bgr is None:
-        st.info("请在上方上传一张琼州海峡监控图片，或从独立测试集中抽样一张图片开始识别。")
+        st.info("请在上方上传一张琼州海峡监控图片，或从测试样本中抽取一张开始识别。", icon=":material/radar:")
         return
 
     matched_weight, matched_desc = select_matched_weight(dehaze_method)
@@ -199,27 +218,27 @@ def render_demo_tab(
     t_infer = 0.0
 
     loader_slot = st.empty()
-    loader_slot.markdown(CUTE_LOADER_HTML, unsafe_allow_html=True)
+    loader_slot.html(RADAR_LOADER_HTML)
 
     with st.status("正在执行海事图像智能巡检流水线...", expanded=True) as status:
-        st.write(f"1️⃣ **图像校验**：已读取监控画面（分辨率 `{img_bgr.shape[1]}×{img_bgr.shape[0]}`）")
+        st.write(f"1. **图像校验**：已读取监控画面（分辨率 `{img_bgr.shape[1]}×{img_bgr.shape[0]}`）")
 
         t0 = time.perf_counter()
         fog_before = estimate_fog_metrics(img_bgr)
         visibility_label = classify_visibility(fog_before["fog_score"])
         st.write(
-            f"2️⃣ **能见度评估**：暗通道均值 `{fog_before['dark_channel_mean']}`，"
+            f"2. **能见度评估**：暗通道均值 `{fog_before['dark_channel_mean']}`，"
             f"综合雾指数 `{fog_before['fog_score']}` → 判定为 **{visibility_label}**"
         )
 
         enhanced_bgr = enhance_maritime_image(img_bgr, method=dehaze_method)
         t_dehaze = (time.perf_counter() - t0) * 1000.0
-        st.write(f"3️⃣ **去雾增强预处理**：已完成 `{dehaze_method}` 处理（耗时 `{t_dehaze:.1f} ms`）")
+        st.write(f"3. **去雾增强预处理**：已完成 `{dehaze_method}` 处理（耗时 `{t_dehaze:.1f} ms`）")
 
         result_bgr = enhanced_bgr.copy()
         if matched_weight is not None:
             try:
-                st.write(f"4️⃣ **目标检测推理**：自动匹配 **{matched_desc}** 定位货船、客船与小型浮标...")
+                st.write(f"4. **目标检测推理**：自动匹配 **{matched_desc}** 定位货船、客船与小型浮标...")
                 detector = load_detector(str(matched_weight))
                 t1 = time.perf_counter()
                 pred = detector.predict(enhanced_bgr, conf=conf_thres, device="cpu", verbose=False)[0]
@@ -233,9 +252,9 @@ def render_demo_tab(
                     boxes, cls_ids, confs, filtered_cnt = apply_coastal_roi_filter(
                         boxes, cls_ids, confs, enhanced_bgr.shape[0], top_ignore, bot_ignore
                     )
-                    st.write(f"5️⃣ **航道电子围栏 (ROI)**：已过滤近岸/远岸杂物误检框 `{filtered_cnt}` 个")
+                    st.write(f"5. **航道电子围栏 (ROI)**：已过滤近岸/远岸杂物误检框 `{filtered_cnt}` 个")
                 else:
-                    st.write("5️⃣ **航道电子围栏 (ROI)**：未开启，保留全画面检测结果")
+                    st.write("5. **航道电子围栏 (ROI)**：未开启，保留全画面检测结果")
 
                 for cid in cls_ids:
                     cname = pred.names.get(int(cid), "")
@@ -247,28 +266,44 @@ def render_demo_tab(
         else:
             st.warning("weights/ 下暂无微调后的检测器权重，当前仅展示能见度评估与去雾增强效果。")
 
-        status.update(label="✅ 巡检完成！已生成荧光标注与通航风险评估", state="complete", expanded=False)
+        status.update(label="巡检完成，已生成荧光标注与通航风险评估", state="complete", expanded=False)
 
     loader_slot.empty()
 
     c1, c2 = st.columns(2)
     with c1:
-        st.subheader("原始监控画面")
-        st.image(cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB), use_container_width=True)
+        with st.container(border=True):
+            st.subheader("原始监控画面")
+            st.image(
+                cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB),
+                caption="未经去雾处理的原始港口监控输入",
+                alt="原始港口监控画面",
+                width="stretch",
+            )
     with c2:
-        st.subheader("去雾识别结果")
-        st.image(cv2.cvtColor(result_bgr, cv2.COLOR_BGR2RGB), use_container_width=True)
+        with st.container(border=True):
+            st.subheader("去雾增强与荧光识别结果")
+            st.image(
+                cv2.cvtColor(result_bgr, cv2.COLOR_BGR2RGB),
+                caption="荧光青=货船 | 荧光绿=客船 | 荧光黄=小型浮标",
+                alt="去雾增强与荧光标注检测结果画面",
+                width="stretch",
+            )
 
-    st.divider()
-    m1, m2, m3, m4, m5 = st.columns(5)
-    m1.metric("当前能见度评估", visibility_label, f"雾指数 {fog_before['fog_score']}")
-    m2.metric("货船 (Cargo)", f"{counts['Cargo_ship']} 艘")
-    m3.metric("客船 (Passenger)", f"{counts['Passenger_ship']} 艘")
-    m4.metric("小型浮标 (Buoy)", f"{counts['Buoy']} 个")
-    m5.metric("端到端耗时", f"{t_dehaze + t_infer:.0f} ms", f"过滤近岸杂物 {filtered_cnt} 个")
+    with st.container(border=True):
+        m1, m2, m3, m4, m5 = st.columns(5)
+        m1.metric("能见度等级", visibility_label, f"雾指数 {fog_before['fog_score']}")
+        m2.metric("货船 (Cargo)", f"{counts['Cargo_ship']} 艘", "常规监测")
+        m3.metric("客船 (Passenger)", f"{counts['Passenger_ship']} 艘", "常规监测")
+        m4.metric("小型浮标 (Buoy)", f"{counts['Buoy']} 个", "航标监测")
+        m5.metric("端到端耗时", f"{t_dehaze + t_infer:.0f} ms", f"屏蔽杂物 {filtered_cnt} 个")
 
     if "浓雾" in visibility_label:
-        st.warning("⚠️ 检测到当前处于浓雾海况，建议开启去雾增强并重点核查小型浮标与交叉航道船只。")
+        st.warning(
+            "检测到当前处于【浓雾】海况，建议保持去雾增强开启，并重点核查小型浮标与交叉航道船只。",
+            title="浓雾通航安全提示",
+            icon=":material/warning:",
+        )
 
 
 def render_data_tab() -> None:
@@ -277,21 +312,45 @@ def render_data_tab() -> None:
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("总有效图像", "1,752 张", "1920×1080 高清")
     c2.metric("训练集 (80%)", "1,148 张", "来自 1+2+3 组")
-    c3.metric("验证集 (20%)", "286 张", "用于选优防过拟合")
-    c4.metric("独立测试集", "318 张", "第 4 组全程盲测")
+    c3.metric("验证集 (20%)", "286 张", "选优防过拟合")
+    c4.metric("独立测试集", "318 张", "第 4 组盲测")
 
     assets_dir = ROOT_DIR / "outputs" / "ppt_assets"
     col_a, col_b = st.columns(2)
     with col_a:
         if (assets_dir / "class_distribution.png").exists():
-            st.image(str(assets_dir / "class_distribution.png"), caption="各类别标注框数量分布（Buoy 属少数类）", use_container_width=True)
+            with st.container(border=True):
+                st.image(
+                    str(assets_dir / "class_distribution.png"),
+                    caption="各类别标注框数量分布（Buoy 属少数类）",
+                    alt="训练集、验证集与测试集的三类目标框数量柱状图",
+                    width="stretch",
+                )
         if (assets_dir / "visibility_kmeans.png").exists():
-            st.image(str(assets_dir / "visibility_kmeans.png"), caption="第 6 章 K-means 能见度聚类（晴朗 / 轻雾 / 浓雾）", use_container_width=True)
+            with st.container(border=True):
+                st.image(
+                    str(assets_dir / "visibility_kmeans.png"),
+                    caption="K-means 能见度聚类（晴朗 / 轻雾 / 浓雾）",
+                    alt="基于对比度与暗通道均值的 K-means 能见度聚类散点图",
+                    width="stretch",
+                )
     with col_b:
         if (assets_dir / "bbox_area_boxplot.png").exists():
-            st.image(str(assets_dir / "bbox_area_boxplot.png"), caption="目标框像素面积占比（Buoy 为极小目标）", use_container_width=True)
+            with st.container(border=True):
+                st.image(
+                    str(assets_dir / "bbox_area_boxplot.png"),
+                    caption="目标框像素面积占比（Buoy 为极小目标）",
+                    alt="三类目标像素面积占比箱线图",
+                    width="stretch",
+                )
         if (assets_dir / "dehaze_comparison_sample.png").exists():
-            st.image(str(assets_dir / "dehaze_comparison_sample.png"), caption="极端浓雾图像去雾增强前后对比", use_container_width=True)
+            with st.container(border=True):
+                st.image(
+                    str(assets_dir / "dehaze_comparison_sample.png"),
+                    caption="极端浓雾图像去雾增强前后对比",
+                    alt="极端浓雾图像与暗通道CLAHE去雾增强后对比图",
+                    width="stretch",
+                )
 
 
 def render_classification_tab() -> None:
@@ -316,18 +375,36 @@ def render_classification_tab() -> None:
             }
             for r in raw_cls_rows
         ]
-        st.table(display_cls_rows)
+        st.dataframe(display_cls_rows, width="stretch", hide_index=True)
 
     c1, c2, c3 = st.columns(3)
     with c1:
         if (assets_dir / "pca_feature_projection.png").exists():
-            st.image(str(assets_dir / "pca_feature_projection.png"), caption="PCA 特征二维分布投影", use_container_width=True)
+            with st.container(border=True):
+                st.image(
+                    str(assets_dir / "pca_feature_projection.png"),
+                    caption="PCA 特征二维分布投影",
+                    alt="手工特征经 PCA 降维后的二维散点分布图",
+                    width="stretch",
+                )
     with c2:
         if (assets_dir / "custom_cnn_training_curve.png").exists():
-            st.image(str(assets_dir / "custom_cnn_training_curve.png"), caption="自建 CNN 训练收敛曲线", use_container_width=True)
+            with st.container(border=True):
+                st.image(
+                    str(assets_dir / "custom_cnn_training_curve.png"),
+                    caption="自建 CNN 训练收敛曲线",
+                    alt="自建 CNN 训练损失与验证集准确率变化曲线",
+                    width="stretch",
+                )
     with c3:
         if (assets_dir / "custom_cnn_cm.png").exists():
-            st.image(str(assets_dir / "custom_cnn_cm.png"), caption="自建 CNN 独立测试集混淆矩阵", use_container_width=True)
+            with st.container(border=True):
+                st.image(
+                    str(assets_dir / "custom_cnn_cm.png"),
+                    caption="自建 CNN 独立测试集混淆矩阵",
+                    alt="自建 CNN 在 1200 个测试切片上的混淆矩阵",
+                    width="stretch",
+                )
 
 
 def render_ablation_tab() -> None:
@@ -336,11 +413,12 @@ def render_ablation_tab() -> None:
     err_dir = ROOT_DIR / "outputs" / "error_analysis"
 
     st.subheader("1. 目标检测消融实验：标准原图 vs 去雾增强")
-    st.markdown(
-        "- **标准原图微调模型**：在原始监控图上微调，保留完整原始纹理，综合定位精度与查全率更高，适合晴朗或轻雾天气。\n"
-        "- **去雾增强微调模型**：在 DCP+CLAHE 去雾图上微调，显著抑制雾天背景干扰，**查准率提升 +3.6%（0.6466 → 0.6826）**，适合浓雾天减少误报。\n"
-        "- **系统自动匹配策略**：用户在左侧栏开关去雾预处理时，系统会自动调用训练域一致的模型权重，无需手动区分。"
-    )
+    with st.container(border=True):
+        st.markdown(
+            "- **标准原图微调模型**：在原始监控图上微调，保留完整原始纹理，综合定位精度与查全率更高，适合晴朗或轻雾天气。\n"
+            "- **去雾增强微调模型**：在 DCP+CLAHE 去雾图上微调，显著抑制雾天背景干扰，**查准率提升 +3.6%（0.6466 → 0.6826）**，适合浓雾天减少误报。\n"
+            "- **系统自动匹配策略**：用户在左侧栏切换去雾预处理时，系统会自动调用训练域一致的模型权重，确保前后处理一致。"
+        )
     det_weight_map = {
         "detector_raw.pt": "标准原图微调模型",
         "detector_dehazed.pt": "去雾增强微调模型",
@@ -357,80 +435,96 @@ def render_ablation_tab() -> None:
             }
             for r in raw_det_rows
         ]
-        st.table(display_det_rows)
+        st.dataframe(display_det_rows, width="stretch", hide_index=True)
 
     compare_imgs = sorted(err_dir.glob("compare_*.png"))[:3] if err_dir.exists() else []
     if compare_imgs:
         st.subheader("2. 浓雾测试集典型对比与错误样本剖析")
-        st.caption("图例说明：荧光青 [C] = 货船，荧光绿 [P] = 客船，荧光黄 [B] = 小型浮标（采用紧凑标签防遮挡）")
+        st.caption("图例说明：荧光青 [C] = 货船，荧光绿 [P] = 客船，荧光黄 [B] = 小型浮标（采用紧凑防遮挡标签）")
         for img_p in compare_imgs:
-            st.image(str(img_p), caption=img_p.name, use_container_width=True)
+            with st.container(border=True):
+                st.image(
+                    str(img_p),
+                    caption=img_p.name,
+                    alt=f"浓雾测试样本 {img_p.name} 原图与去雾检测对比",
+                    width="stretch",
+                )
 
 
 def render_overview_tab() -> None:
-    """子页 4：项目背景、技术架构与团队分工。"""
+    """子页 5：项目背景、技术架构与团队分工。"""
     st.subheader("项目背景与工程架构")
-    st.markdown(
-        """
-        1. **目标用户与价值**：服务于琼州海峡港口海事监控中心值班员与航道安全调度员，辅助大雾、高密度通航环境下的船只与航标实时监管。
-        2. **三大核心难点与对应解法**：
-           - **极端大雾多** → 暗通道先验（DCP）+ CLAHE 自适应去雾增强 + K-means 能见度分级；
-           - **船只相互遮挡 & 小型浮标漏检** → 预训练 YOLOv8n 迁移微调 + 高对比度荧光标注；
-           - **近岸杂物干扰多** → 航道电子围栏（ROI）空间过滤机制。
-        3. **完整开发流程（第 10 章工程规范）**：
-           `原始监控输入` → `雾浓度量化评估` → `去雾增强预处理` → `匹配检测器推理` → `ROI 围栏过滤` → `结果可视化与通航风险提示`。
-        """
-    )
+    with st.container(border=True):
+        st.markdown(
+            """
+            1. **目标用户与价值**：服务于琼州海峡港口海事监控中心值班员与航道安全调度员，辅助大雾、高密度通航环境下的船只与航标实时监管。
+            2. **三大核心难点与对应解法**：
+               - **极端大雾多** → 暗通道先验（DCP）+ CLAHE 自适应去雾增强 + K-means 能见度分级；
+               - **船只相互遮挡 & 小型浮标漏检** → 预训练 YOLOv8n 迁移微调 + 高对比度荧光标注；
+               - **近岸杂物干扰多** → 航道电子围栏（ROI）空间过滤机制。
+            3. **完整开发流程**：
+               `原始监控输入` → `雾浓度量化评估` → `去雾增强预处理` → `匹配检测器推理` → `ROI 围栏过滤` → `结果可视化与通航风险提示`。
+            """
+        )
     st.subheader("小组成员分工")
-    st.table(
+    st.dataframe(
         [
             {"成员": "马希伦", "承担角色": "PPT 制作与流程设计", "核心工作": "负责系统技术路线与处理流程图设计，统筹实验图表与消融素材整理，完成汇报 PPT 制作与答辩演练"},
             {"成员": "陈盈", "承担角色": "数据整理与说明书撰写", "核心工作": "负责琼州海峡数据集调研筛选、清洗核查与 8:2 划分，开展数据统计分析并完成项目说明书撰写定稿"},
             {"成员": "刘梓仪", "承担角色": "模型搭建与网站开发", "核心工作": "负责去雾预处理、基线/CNN/YOLOv8n 模型搭建与评估，完成 Streamlit 交互网站开发与云端部署"},
-        ]
+        ],
+        width="stretch",
+        hide_index=True,
     )
 
 
 def main() -> None:
-    st.set_page_config(page_title="琼州海峡海事目标智能识别系统", layout="wide")
+    st.set_page_config(
+        page_title="琼州海峡海事目标智能识别系统",
+        page_icon=":material/anchor:",
+        layout="wide",
+    )
+
     st.title("琼州海峡海事目标智能识别系统")
-    st.markdown(
-        "<p style='font-size:13.5px; color:#555; line-height:1.6; margin-top:-6px;'>"
+    st.caption(
         "针对琼州海峡通航密集、大雾频发、船只相互遮挡及近岸杂物干扰等海事监管痛点，本项目选用琼州海峡港口实景监控数据集"
         "（共 1,752 张高清图像，含货船、客船与小型浮标三类目标），按 8:2 划分训练集与验证集并保留独立测试集开展盲测。"
         "系统融合暗通道先验与 CLAHE 自适应去雾增强，依次构建传统机器学习基线、自建轻量 CNN 与微调 YOLOv8n 检测模型，"
         "并引入航道电子围栏（ROI）过滤近岸误检，实现了从能见度评估到目标精准识别的完整工程验证。"
-        "</p>",
-        unsafe_allow_html=True,
     )
 
     with st.sidebar:
-        st.header("⚙️ 识别与增强设置")
-        dehaze_method = st.selectbox(
-            "去雾增强模式（自动匹配对应模型）",
+        st.header("海事值班控制台", divider="blue")
+        dehaze_mode_labels = {
+            "dcp_clahe": "暗通道+CLAHE",
+            "dcp": "暗通道",
+            "clahe": "CLAHE",
+            "none": "关闭去雾",
+        }
+        dehaze_method = st.segmented_control(
+            "去雾增强模式（自动匹配模型）",
             options=["dcp_clahe", "dcp", "clahe", "none"],
-            format_func=lambda x: {
-                "dcp_clahe": "暗通道 + CLAHE（浓雾推荐）",
-                "dcp": "暗通道先验去雾 (DCP)",
-                "clahe": "自适应直方图均衡 (CLAHE)",
-                "none": "关闭去雾（晴朗原图模式）",
-            }[x],
+            default="dcp_clahe",
+            format_func=lambda x: dehaze_mode_labels[x],
         )
+        if dehaze_method is None:
+            dehaze_method = "dcp_clahe"
+
         conf_thres = st.slider("检测置信度阈值", 0.10, 0.85, 0.30, 0.05)
 
         st.divider()
-        st.subheader("🛡️ 近岸杂物电子围栏 (ROI)")
-        enable_roi = st.checkbox("启用航道 ROI 过滤近岸杂物", value=False)
+        st.subheader("航道电子围栏 (ROI)")
+        enable_roi = st.toggle("启用 ROI 过滤近岸杂物", value=False)
         top_ignore = st.slider("顶部屏蔽比例（远岸/天空）", 0.0, 0.4, 0.10, 0.05, disabled=not enable_roi)
         bot_ignore = st.slider("底部屏蔽比例（近岸码头杂物）", 0.0, 0.4, 0.15, 0.05, disabled=not enable_roi)
 
     tab_demo, tab_data, tab_cls, tab_ablation, tab_overview = st.tabs(
         [
-            "巡检演示",
-            "数据剖析",
-            "模型对比",
-            "消融误差",
-            "项目分工",
+            ":material/radar: 巡检演示",
+            ":material/bar_chart: 数据剖析",
+            ":material/science: 模型对比",
+            ":material/compare: 消融误差",
+            ":material/groups: 项目分工",
         ]
     )
 
