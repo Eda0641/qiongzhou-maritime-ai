@@ -4,4 +4,6 @@ __pycache__/
 .mplconfig/
 data/
 runs/
+outputs/*.zip
+qiongzhou-maritime-ai/
 *.log
