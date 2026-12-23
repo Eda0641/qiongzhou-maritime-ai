@@ -7,3 +7,6 @@ runs/
 outputs/*.zip
 qiongzhou-maritime-ai/
 *.log
+node_modules/
+npm_cache/
+.astro/

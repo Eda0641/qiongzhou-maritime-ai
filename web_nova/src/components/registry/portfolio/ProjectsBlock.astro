@@ -1,0 +1,479 @@
+---
+import Section from "@components/ui/layout/Section.astro";
+import Container from "@components/ui/layout/Container.astro";
+import Heading from "@components/ui/atoms/Heading.astro";
+import Text from "@components/ui/atoms/Text.astro";
+import jsonData from "@data/sections/nova-projects.json";
+import { ACTIVE_TEMPLATE } from "@config/template";
+
+type Project = {
+  category: string;
+  group?: string;
+  title: string;
+  summary?: string;
+  image: string;
+  alt: string;
+};
+interface Props {
+  title?: string;
+  description?: string;
+  linkLabel?: string;
+  linkHref?: string;
+  items?: Project[];
+  class?: string;
+}
+const props = Astro.props as Props;
+const fallback = ACTIVE_TEMPLATE === "nova" ? undefined : jsonData;
+const title = props.title ?? fallback?.title;
+const description = props.description ?? fallback?.description;
+const linkLabel = props.linkLabel ?? fallback?.linkLabel;
+const linkHref = props.linkHref ?? fallback?.linkHref;
+const items = props.items ?? fallback?.items ?? [];
+const groups = ["全部成果", ...Array.from(new Set(items.map((i) => i.group).filter(Boolean) as string[]))];
+---
+
+<Section id="realizacje" tone="page" class:list={["relative z-[1] -mt-4 rounded-t-[var(--rounded-lg)] pb-16", props.class]}>
+  <Container class="w-full max-w-none px-[clamp(1.5rem,5vw,5rem)]">
+    <div class="projects-intro">
+      <div>
+        <Heading tag="h2" variant="section-title">{title}</Heading>
+      </div>
+      <div>
+        <Text variant="lead">{description}</Text>
+        <a class="projects-link group" href={linkHref}>
+          <Text tag="span" variant="body" class="transition-transform duration-300 ease-out group-hover:-translate-x-1 motion-reduce:transition-none">{linkLabel}</Text>
+          <span class="inline-flex size-5 items-center justify-center leading-none transition-transform duration-300 ease-out group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+
+    {groups.length > 1 && (
+      <div class="projects-filters" role="tablist" aria-label="实验成果分类筛选">
+        {groups.map((grp, idx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? "true" : "false"}
+            data-filter-group={grp}
+            class:list={["projects-filter-btn", idx === 0 && "is-active"]}
+          >
+            {grp}
+          </button>
+        ))}
+      </div>
+    )}
+
+    <div class="projects-grid">
+      {items.map((item, idx) => (
+        <button
+          type="button"
+          class="project-card__btn group"
+          data-gallery-idx={idx}
+          data-item-group={item.group ?? "其他"}
+          data-item-title={item.title}
+          data-item-cat={item.category}
+          data-item-summary={item.summary ?? item.alt}
+          data-item-src={item.image}
+          data-item-alt={item.alt}
+        >
+          <article class="project-card">
+            <div class="project-card__frame">
+              <img src={item.image} alt={item.alt} loading="lazy" />
+            </div>
+            <div class="project-card__body">
+              <div class="project-card__meta">
+                <span class="project-card__cat">{item.category}</span>
+                <Heading tag="h3" variant="feature-title" class="project-card__title">{item.title}</Heading>
+                {item.summary && <p class="project-card__summary">{item.summary}</p>}
+              </div>
+              <span class="project-card__arrow" aria-hidden="true">↗</span>
+            </div>
+          </article>
+        </button>
+      ))}
+    </div>
+  </Container>
+
+  <!-- 全屏高清灯箱 Modal -->
+  <div id="nova_gallery_modal" class="gallery-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="gallery-modal__backdrop" data-close-modal></div>
+    <div class="gallery-modal__panel">
+      <div class="gallery-modal__header">
+        <div>
+          <div id="gm_cat" class="gallery-modal__cat"></div>
+          <h3 id="gm_title" class="gallery-modal__title"></h3>
+        </div>
+        <button type="button" class="gallery-modal__close" data-close-modal aria-label="关闭大图预览">✕</button>
+      </div>
+      <div class="gallery-modal__stage">
+        <img id="gm_img" src="" alt="" />
+      </div>
+      <div class="gallery-modal__footer">
+        <p id="gm_summary" class="gallery-modal__summary"></p>
+        <div class="gallery-modal__nav">
+          <button type="button" id="gm_prev" class="gallery-modal__navbtn" aria-label="上一张">← 上一张</button>
+          <span id="gm_counter" class="gallery-modal__counter">1 / 1</span>
+          <button type="button" id="gm_next" class="gallery-modal__navbtn" aria-label="下一张">下一张 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<script>
+  (() => {
+    const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".projects-filter-btn"));
+    const cards = Array.from(document.querySelectorAll<HTMLButtonElement>(".project-card__btn"));
+    const modal = document.getElementById("nova_gallery_modal");
+    const gmImg = document.getElementById("gm_img") as HTMLImageElement | null;
+    const gmTitle = document.getElementById("gm_title");
+    const gmCat = document.getElementById("gm_cat");
+    const gmSummary = document.getElementById("gm_summary");
+    const gmCounter = document.getElementById("gm_counter");
+    const gmPrev = document.getElementById("gm_prev");
+    const gmNext = document.getElementById("gm_next");
+
+    let visibleCards = cards.slice();
+    let currentPos = 0;
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const grp = btn.dataset.filterGroup || "全部成果";
+        filterBtns.forEach((b) => {
+          b.classList.toggle("is-active", b === btn);
+          b.setAttribute("aria-selected", b === btn ? "true" : "false");
+        });
+        visibleCards = [];
+        cards.forEach((card) => {
+          const show = grp === "全部成果" || card.dataset.itemGroup === grp;
+          card.style.display = show ? "block" : "none";
+          if (show) visibleCards.push(card);
+        });
+      });
+    });
+
+    function showAt(pos: number) {
+      if (!visibleCards.length) return;
+      currentPos = (pos + visibleCards.length) % visibleCards.length;
+      const card = visibleCards[currentPos];
+      if (gmImg) {
+        gmImg.src = card.dataset.itemSrc || "";
+        gmImg.alt = card.dataset.itemAlt || "";
+      }
+      if (gmCat) gmCat.textContent = card.dataset.itemCat || "";
+      if (gmTitle) gmTitle.textContent = card.dataset.itemTitle || "";
+      if (gmSummary) gmSummary.textContent = card.dataset.itemSummary || "";
+      if (gmCounter) gmCounter.textContent = `${currentPos + 1} / ${visibleCards.length}`;
+    }
+
+    function openModal(card: HTMLButtonElement) {
+      const idx = visibleCards.indexOf(card);
+      showAt(idx >= 0 ? idx : 0);
+      modal?.classList.add("is-open");
+      modal?.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      modal?.classList.remove("is-open");
+      modal?.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => openModal(card));
+    });
+    modal?.querySelectorAll("[data-close-modal]").forEach((el) => {
+      el.addEventListener("click", closeModal);
+    });
+    gmPrev?.addEventListener("click", () => showAt(currentPos - 1));
+    gmNext?.addEventListener("click", () => showAt(currentPos + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (!modal?.classList.contains("is-open")) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowLeft") showAt(currentPos - 1);
+      if (e.key === "ArrowRight") showAt(currentPos + 1);
+    });
+  })();
+</script>
+
+<style>
+  .projects-intro {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .projects-intro > div:first-child { min-width: 0; }
+  .projects-intro > div:last-child {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .projects-intro :global(.ui-type-section-title) { max-width: 37rem; }
+  .projects-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-brand-dark);
+    text-decoration: none;
+  }
+  .projects-link:hover, .projects-link:focus-visible { color: var(--color-brand-accent); }
+
+  .projects-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+  }
+  .projects-filter-btn {
+    padding: 0.5rem 1.1rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-outline-variant, #ddd4c9);
+    background: var(--color-surface, #fffdf9);
+    color: var(--color-on-surface-variant, #68635d);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+  .projects-filter-btn:hover {
+    border-color: var(--color-brand-dark, #161616);
+    color: var(--color-brand-dark, #161616);
+  }
+  .projects-filter-btn.is-active {
+    background: var(--color-brand-dark, #161616);
+    border-color: var(--color-brand-dark, #161616);
+    color: var(--color-brand-light, #fffdf9);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .projects-intro {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 2.75rem;
+    }
+    .projects-intro > div:last-child {
+      align-self: end;
+      align-items: flex-end;
+      justify-content: flex-end;
+      text-align: right;
+    }
+    .projects-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 72rem) {
+    .projects-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .project-card__btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+  }
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: var(--ui-radius-lg, 1rem);
+    border: 1px solid var(--color-outline-variant, #ddd4c9);
+    background: var(--color-surface-bright, #ffffff);
+    overflow: hidden;
+    transition: transform 250ms ease, border-color 250ms ease;
+  }
+  .project-card__btn:hover .project-card,
+  .project-card__btn:focus-visible .project-card {
+    transform: translateY(-3px);
+    border-color: var(--color-brand-accent, #b98b6e);
+  }
+  .project-card__frame {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #ffffff;
+    padding: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--color-surface-container, #eee8df);
+  }
+  .project-card__frame img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    transition: transform 350ms ease;
+  }
+  .project-card__btn:hover .project-card__frame img {
+    transform: scale(1.02);
+  }
+  .project-card__body {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem 1.25rem;
+    flex: 1;
+  }
+  .project-card__meta { min-width: 0; }
+  .project-card__cat {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-brand-accent, #b98b6e);
+    margin-bottom: 0.3rem;
+  }
+  .project-card__title {
+    margin: 0;
+    font-size: 1.05rem !important;
+    line-height: 1.35 !important;
+    color: var(--color-brand-dark, #161616);
+  }
+  .project-card__summary {
+    margin: 0.4rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--color-on-surface-variant, #68635d);
+  }
+  .project-card__arrow {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 9999px;
+    background: var(--color-surface-container, #eee8df);
+    color: var(--color-brand-dark, #161616);
+    font-size: 1rem;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  .project-card__btn:hover .project-card__arrow {
+    background: var(--color-brand-accent, #b98b6e);
+    color: #fffdf9;
+  }
+
+  /* 全屏灯箱样式 */
+  .gallery-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  .gallery-modal.is-open { display: flex; }
+  .gallery-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgb(22 22 22 / 0.78);
+    backdrop-filter: blur(6px);
+  }
+  .gallery-modal__panel {
+    position: relative;
+    z-index: 1;
+    width: min(68rem, 96vw);
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1.25rem;
+    background: var(--color-surface, #fffdf9);
+    border: 1px solid var(--color-outline-variant, #ddd4c9);
+    overflow: hidden;
+  }
+  .gallery-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--color-surface-container, #eee8df);
+  }
+  .gallery-modal__cat {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-brand-accent, #b98b6e);
+  }
+  .gallery-modal__title {
+    margin: 0.15rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-brand-dark, #161616);
+  }
+  .gallery-modal__close {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-outline-variant, #ddd4c9);
+    background: transparent;
+    color: var(--color-brand-dark, #161616);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .gallery-modal__stage {
+    flex: 1;
+    min-height: 0;
+    background: #ffffff;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+  }
+  .gallery-modal__stage img {
+    max-width: 100%;
+    max-height: 62vh;
+    object-fit: contain;
+  }
+  .gallery-modal__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    background: var(--color-surface-dim, #f4f0e9);
+    border-top: 1px solid var(--color-surface-container, #eee8df);
+  }
+  .gallery-modal__summary {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-on-surface-variant, #68635d);
+    max-width: 42rem;
+  }
+  .gallery-modal__nav {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .gallery-modal__navbtn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-outline-variant, #ddd4c9);
+    background: var(--color-surface, #fffdf9);
+    color: var(--color-brand-dark, #161616);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .gallery-modal__counter {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-on-surface-variant, #68635d);
+  }
+</style>

@@ -1,0 +1,201 @@
+---
+// 在线海事视觉巡检工作台（对接 Starlette/Uvicorn /api/samples 与 /api/inspect 实时推理）
+---
+
+<section id="inspect-workbench" class="scroll-mt-24 py-16 md:py-24 bg-[#f4f0e9] text-[#161616] border-y border-[#ddd4c9]">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="inline-block text-xs font-semibold tracking-widest uppercase text-[#b98b6e] mb-2">
+          LIVE MARITIME INFERENCE
+        </span>
+        <h2 class="font-heading text-3xl md:text-4xl font-bold tracking-tight text-[#161616]">
+          在线海事视觉巡检工作台
+        </h2>
+        <p class="mt-2 text-base text-[#68635d] max-w-2xl">
+          上传本地港口监控图像或抽样独立测试集，实时运行暗通道 + CLAHE 去雾、YOLOv8n 荧光定位与航道 ROI 围栏过滤。
+        </p>
+      </div>
+      <div id="nova_status_pill" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#fffdf9] border border-[#ddd4c9] text-sm font-medium text-[#161616]">
+        <span class="w-2 h-2 rounded-full bg-[#2f6b4f]"></span>
+        <span>后端推理服务就绪</span>
+      </div>
+    </div>
+
+    <div class="rounded-2xl bg-[#fffdf9] border border-[#ddd4c9] p-6 md:p-8 shadow-sm">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div>
+          <label for="nv_file" class="block text-sm font-medium text-[#161616] mb-1.5">上传港口监控图</label>
+          <input id="nv_file" type="file" accept="image/jpeg,image/png" class="w-full text-sm text-[#161616] file:mr-3 file:py-2 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#161616] file:text-[#fffdf9] hover:file:opacity-90 cursor-pointer" />
+        </div>
+        <div>
+          <label for="nv_sample" class="block text-sm font-medium text-[#161616] mb-1.5">或抽样测试集图像</label>
+          <select id="nv_sample" class="w-full rounded-xl border border-[#ddd4c9] bg-[#fffdf9] px-3 py-2 text-sm text-[#161616]">
+            <option value="">加载测试样本中...</option>
+          </select>
+        </div>
+        <div>
+          <label for="nv_dehaze" class="block text-sm font-medium text-[#161616] mb-1.5">去雾模式（自动匹配模型）</label>
+          <select id="nv_dehaze" class="w-full rounded-xl border border-[#ddd4c9] bg-[#fffdf9] px-3 py-2 text-sm text-[#161616]">
+            <option value="auto" selected>智能自适应（浓雾自动去雾，推荐）</option>
+            <option value="dcp_clahe">强制：暗通道 + CLAHE</option>
+            <option value="dcp">强制：暗通道先验 (DCP)</option>
+            <option value="clahe">强制：直方图均衡 (CLAHE)</option>
+            <option value="none">关闭去雾（标准原图模式）</option>
+          </select>
+        </div>
+        <div>
+          <label for="nv_conf" class="block text-sm font-medium text-[#161616] mb-1.5">
+            置信度阈值：<span id="nv_conf_val" class="font-semibold">0.30</span>
+          </label>
+          <input id="nv_conf" type="range" min="0.10" max="0.85" step="0.05" value="0.30" class="w-full accent-[#161616] mt-2" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-[#eee8df]">
+        <label class="inline-flex items-center gap-2.5 text-sm font-medium text-[#161616] cursor-pointer">
+          <input id="nv_roi" type="checkbox" class="rounded border-[#b9aea2] text-[#161616] focus:ring-[#b98b6e]" />
+          <span>启用航道电子围栏 (ROI) 过滤近岸/远岸杂物误检</span>
+        </label>
+        <button id="nv_run" type="button" class="px-6 py-2.5 rounded-full bg-[#161616] text-[#fffdf9] text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer">
+          开始智能巡检
+        </button>
+      </div>
+
+      <!-- 交互滑动对比区 -->
+      <div id="nv_slider" class="relative w-full overflow-hidden rounded-xl border border-[#ddd4c9] bg-[#161616] select-none touch-none cursor-ew-resize" style="--split: 52%;">
+        <img id="nv_after" src="/assets/images/t001-nova/dehaze_compare.png" alt="去雾增强与荧光识别结果" class="block w-full h-auto pointer-events-none" />
+        <div class="absolute inset-0 overflow-hidden pointer-events-none" style="clip-path: inset(0 calc(100% - var(--split, 52%)) 0 0);">
+          <img id="nv_before" src="/assets/images/t001-nova/dehaze_compare.png" alt="原始监控画面" class="block w-full h-full object-cover" />
+        </div>
+        <div class="absolute top-0 bottom-0 w-0.5 bg-white -translate-x-1/2 pointer-events-none" style="left: var(--split, 52%);">
+          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#161616] text-white border-2 border-white flex items-center justify-center text-xs font-bold">
+            &harr;
+          </div>
+        </div>
+        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#161616]/80 text-[#fffdf9] text-xs font-medium pointer-events-none">原始监控画面</span>
+        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-[#161616]/80 text-[#fffdf9] text-xs font-medium pointer-events-none">去雾增强与荧光识别</span>
+      </div>
+      <p class="mt-2.5 text-xs text-[#68635d]">左右拖动中间滑块对比去雾前后效果（荧光青 = 货船，荧光绿 = 客船，荧光黄 = 小型浮标）。</p>
+
+      <!-- 实时遥测结果条 -->
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-6">
+        <div class="p-4 rounded-xl bg-[#f4f0e9] border border-[#ddd4c9]">
+          <div class="text-xs text-[#68635d]">能见度等级</div>
+          <div id="nv_m_vis" class="mt-1 text-lg font-bold text-[#161616]">待检测</div>
+          <div id="nv_m_fog" class="mt-0.5 text-xs text-[#68635d]">雾指数 -</div>
+        </div>
+        <div class="p-4 rounded-xl bg-[#f4f0e9] border border-[#ddd4c9]">
+          <div class="text-xs text-[#68635d]">货船 (Cargo)</div>
+          <div id="nv_m_cargo" class="mt-1 text-lg font-bold text-[#161616]">- 艘</div>
+          <div class="mt-0.5 text-xs text-[#68635d]">航道货轮</div>
+        </div>
+        <div class="p-4 rounded-xl bg-[#f4f0e9] border border-[#ddd4c9]">
+          <div class="text-xs text-[#68635d]">客船 (Passenger)</div>
+          <div id="nv_m_pass" class="mt-1 text-lg font-bold text-[#161616]">- 艘</div>
+          <div class="mt-0.5 text-xs text-[#68635d]">客滚轮渡</div>
+        </div>
+        <div class="p-4 rounded-xl bg-[#f4f0e9] border border-[#ddd4c9]">
+          <div class="text-xs text-[#68635d]">小型浮标 (Buoy)</div>
+          <div id="nv_m_buoy" class="mt-1 text-lg font-bold text-[#161616]">- 个</div>
+          <div class="mt-0.5 text-xs text-[#68635d]">助航标志</div>
+        </div>
+        <div class="p-4 rounded-xl bg-[#f4f0e9] border border-[#ddd4c9] col-span-2 md:col-span-1">
+          <div class="text-xs text-[#68635d]">端到端耗时</div>
+          <div id="nv_m_time" class="mt-1 text-lg font-bold text-[#161616]">- ms</div>
+          <div id="nv_m_roi" class="mt-0.5 text-xs text-[#68635d]">屏蔽杂物 0 个</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const slider = document.getElementById("nv_slider");
+    if (slider) {
+      let dragging = false;
+      const setPos = (x) => {
+        const r = slider.getBoundingClientRect();
+        const p = Math.max(0, Math.min(100, ((x - r.left) / r.width) * 100));
+        slider.style.setProperty("--split", p.toFixed(2) + "%");
+      };
+      slider.addEventListener("pointerdown", (e) => { dragging = true; slider.setPointerCapture(e.pointerId); setPos(e.clientX); });
+      slider.addEventListener("pointermove", (e) => { if (dragging) setPos(e.clientX); });
+      slider.addEventListener("pointerup", () => { dragging = false; });
+      slider.addEventListener("pointercancel", () => { dragging = false; });
+    }
+
+    const fileEl = document.getElementById("nv_file");
+    const sampleEl = document.getElementById("nv_sample");
+    const dehazeEl = document.getElementById("nv_dehaze");
+    const confEl = document.getElementById("nv_conf");
+    const confValEl = document.getElementById("nv_conf_val");
+    const roiEl = document.getElementById("nv_roi");
+    const runBtn = document.getElementById("nv_run");
+    const pill = document.getElementById("nova_status_pill");
+
+    confEl?.addEventListener("input", () => {
+      if (confValEl) confValEl.textContent = parseFloat(confEl.value).toFixed(2);
+    });
+
+    async function loadSamples() {
+      try {
+        const res = await fetch("/api/samples");
+        const data = await res.json();
+        if (sampleEl && data.samples) {
+          sampleEl.innerHTML = "";
+          data.samples.forEach((name, idx) => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            if (idx === 0) opt.selected = true;
+            sampleEl.appendChild(opt);
+          });
+          if (data.samples.length > 0) runInspect();
+        }
+      } catch {
+        if (pill) pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#b42318]"></span><span>请通过 server.py 启动</span>';
+      }
+    }
+
+    async function runInspect() {
+      if (!runBtn) return;
+      runBtn.setAttribute("disabled", "true");
+      runBtn.textContent = "正在识别中...";
+      const fd = new FormData();
+      if (fileEl?.files?.[0]) {
+        fd.append("file", fileEl.files[0]);
+      } else if (sampleEl?.value) {
+        fd.append("sample_name", sampleEl.value);
+      }
+      fd.append("dehaze_method", dehazeEl?.value || "auto");
+      fd.append("conf_thres", confEl?.value || "0.30");
+      fd.append("enable_roi", roiEl?.checked ? "true" : "false");
+
+      try {
+        const res = await fetch("/api/inspect", { method: "POST", body: fd });
+        const d = await res.json();
+        if (res.ok) {
+          document.getElementById("nv_before")?.setAttribute("src", "data:image/jpeg;base64," + d.before_b64);
+          document.getElementById("nv_after")?.setAttribute("src", "data:image/jpeg;base64," + d.after_b64);
+          const vis = document.getElementById("nv_m_vis"); if (vis) vis.textContent = d.visibility_label;
+          const fog = document.getElementById("nv_m_fog"); if (fog) fog.textContent = "雾指数 " + d.fog_score + " · " + d.model_desc;
+          const c1 = document.getElementById("nv_m_cargo"); if (c1) c1.textContent = d.counts.Cargo_ship + " 艘";
+          const c2 = document.getElementById("nv_m_pass"); if (c2) c2.textContent = d.counts.Passenger_ship + " 艘";
+          const c3 = document.getElementById("nv_m_buoy"); if (c3) c3.textContent = d.counts.Buoy + " 个";
+          const tm = document.getElementById("nv_m_time"); if (tm) tm.textContent = d.total_ms + " ms";
+          const ri = document.getElementById("nv_m_roi"); if (ri) ri.textContent = "已屏蔽杂物 " + d.filtered_cnt + " 个";
+          if (pill) pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#2f6b4f]"></span><span>检测完成 (' + d.resolution + ')</span>';
+        }
+      } finally {
+        runBtn.removeAttribute("disabled");
+        runBtn.textContent = "开始智能巡检";
+      }
+    }
+
+    runBtn?.addEventListener("click", runInspect);
+    sampleEl?.addEventListener("change", () => { if (fileEl) fileEl.value = ""; runInspect(); });
+    loadSamples();
+  })();
+</script>
