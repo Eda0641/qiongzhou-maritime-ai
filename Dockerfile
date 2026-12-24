@@ -28,7 +28,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ ./src/
 COPY weights/ ./weights/
 COPY demo_samples/ ./demo_samples/
-COPY web_dimension/server.py ./web_dimension/server.py
 COPY web_nova/server.py ./web_nova/server.py
 COPY --from=web-builder /build/web_nova/dist ./web_nova/dist
 
