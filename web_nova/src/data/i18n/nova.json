@@ -1,0 +1,290 @@
+{
+  "pl": {
+    "page": {
+      "title": "琼州智眸 | 琼州海峡海事目标智能识别系统",
+      "description": "面向琼州海峡通航密集与极端大雾场景，融合暗通道先验去雾、多代视觉模型对比与航道 ROI 围栏，精准识别货船、客船与小型浮标。",
+      "heading": "琼州海峡海事目标智能识别系统"
+    },
+    "demoBanner": {
+      "label": "琼州智眸 · 琼州海峡海事视觉监测与能见度增强平台",
+      "downloadLabel": "GitHub 仓库",
+      "downloadHref": "https://github.com/Eda0641/qiongzhou-maritime-ai",
+      "customizeLabel": "在线巡检工作台",
+      "customizeHref": "#inspect-workbench"
+    },
+    "navigation": {
+      "menu": [
+        { "label": "巡检工作台", "href": "#inspect-workbench" },
+        { "label": "实验成果", "href": "#realizacje" },
+        { "label": "核心技术", "href": "#services" },
+        { "label": "团队分工", "href": "#zespol" }
+      ],
+      "cta": {
+        "label": "立即检测",
+        "hoverLabel": "开始巡检",
+        "href": "#inspect-workbench"
+      },
+      "aria": {
+        "menuOpen": "打开导航菜单",
+        "menuClose": "关闭菜单",
+        "menuExpand": "展开子菜单",
+        "navMain": "主导航",
+        "drawer": "导航抽屉"
+      },
+      "languageLabel": "语言"
+    },
+    "sections": {
+      "nova-hero-wireframe": {
+        "eyebrow": "海事视觉 / 图像去雾 / 目标识别",
+        "heading": "琼州海峡海事目标",
+        "headingAccent": "智能识别系统",
+        "description": "针对琼州海峡通航密集、大雾频发、船只相互遮挡及近岸杂物干扰等海事监管痛点，融合暗通道先验去雾、多代视觉模型对比与航道 ROI 电子围栏，实现货船、客船与小型浮标的精准识别。",
+        "primaryCTA": { "label": "在线巡检演示", "href": "#inspect-workbench" },
+        "secondaryCTA": { "label": "查看实验成果", "href": "#realizacje" },
+        "trustedBy": "核心技术栈",
+        "trustItems": ["YOLOv8n", "PyTorch", "DCP+CLAHE", "K-means", "ROI围栏"],
+        "image": "/assets/images/t001-nova/hero-maritime.png",
+        "imageAlt": "琼州海峡浓雾监控画面去雾前后对比",
+        "stats": [
+          { "value": "1,752 张", "label": "1920×1080 实景高清图像" },
+          { "value": "94.42%", "label": "自建 CNN 切片分类准确率" },
+          { "value": "+3.6%", "label": "去雾后检测查准率提升" },
+          { "value": "318 张", "label": "独立盲测集严格验证" }
+        ]
+      },
+      "nova-projects": {
+        "title": "实验成果与可视化验证",
+        "description": "按「数据剖析 → 模型对比 → 消融效果」三阶段呈现核心实测成果，每张图均配答辩要点说明，点击可全屏放大。",
+        "linkLabel": "进入在线工作台",
+        "linkHref": "#inspect-workbench",
+        "items": [
+          { "group": "数据剖析", "category": "数据分布与泛化检验", "title": "三类目标跨时段分布偏移", "summary": "训练集与验证集（1,434 张）中货船居多（4,371 框），而跨时段独立测试集（318 张）以客船为主（1,449 框）且浮标最少（239 框）。我们不打乱混分、坚持跨时段独立测试，正是为了真实检验模型在航道船型分布变化下的泛化能力。", "image": "/assets/images/t001-nova/class_dist.png", "alt": "训练集、验证集与测试集的三类目标框数量分布" },
+          { "group": "数据剖析", "category": "气象分级 · K-means", "title": "监控画面能见度聚类分布", "summary": "利用图像对比度与暗通道均值做 K-means 聚类，将 1,752 张图自动分为晴朗、轻雾、浓雾三档。结果显示轻浓雾样本合计占比超 85%，直接论证了引入去雾预处理的必要性。", "image": "/assets/images/t001-nova/visibility_kmeans.png", "alt": "基于对比度与暗通道均值的 K-means 能见度聚类" },
+          { "group": "模型对比", "category": "深度学习 · Custom-CNN", "title": "自建 CNN 训练收敛曲线", "summary": "在 1,200 个目标切片上对比传统基线与自建 3 层 CNN：网络在 12 轮内平稳收敛、无过拟合，测试准确率从决策树 67.25%、SVM 76.50% 跃升至 94.42%，证明卷积空间特征的强大表征力。", "image": "/assets/images/t001-nova/cnn_curve.png", "alt": "自建 CNN 训练损失与验证准确率曲线" },
+          { "group": "模型对比", "category": "分类评估 · 小目标突破", "title": "自建 CNN 测试集混淆矩阵", "summary": "混淆矩阵显示货船与客船区分度极高，最难的小型浮标 (Buoy) F1 分数从传统 SVM 的 0.4229 大幅跃升至 0.8786，有效解决了传统手工特征在小目标上容易混淆的痛点。", "image": "/assets/images/t001-nova/cnn_cm.png", "alt": "自建 CNN 独立测试集混淆矩阵" },
+          { "group": "消融效果", "category": "消融量化 · YOLOv8n", "title": "原图微调 vs 去雾微调指标对比", "summary": "在 318 张独立测试集上的消融实验表明：去雾微调模型有效抑制了雾天散射误报，使查准率显著提升 +3.6%（0.6466 → 0.6826）；而晴天强去雾会放大波纹噪声，因此系统采用“按需去雾+自动匹配权重”策略。", "image": "/assets/images/t001-nova/ablation_chart.png", "alt": "YOLOv8n 原图微调与去雾增强微调消融指标柱状图" },
+          { "group": "消融效果", "category": "浓雾实测 · 荧光标注", "title": "浓雾测试集去雾前后检测对比", "summary": "左图为原始浓雾画面直接检测，右图为暗通道+CLAHE去雾后检测。可见去雾有效找回了雾中漏检目标，配合防遮挡紧凑荧光框（青=货船、绿=客船、黄=浮标）与航道 ROI 围栏，大幅提升可辨识度。", "image": "/assets/images/t001-nova/fog_compare_1.png", "alt": "浓雾测试集原图与去雾增强检测对比图" }
+        ]
+      },
+      "nova-services": {
+        "title": "四步核心技术链路",
+        "description": "围绕「大雾看不清 → 特征怎么提 → 小目标防漏检 → 近岸防误报」四大问题递进设计，方便对照讲解与复现。",
+        "linkLabel": "进入在线工作台验证",
+        "linkHref": "#inspect-workbench",
+        "items": [
+          { "number": "01.", "icon": "palette", "title": "雾度评估与去雾增强", "description": "【解决痛点】琼州海峡海雾浓重、海天交界灰白，目标边缘发虚极易漏检；但晴朗/夜间图强行去雾又会放大噪点。\n【核心原理】先用 K-means 无监督聚类将海面分为晴朗 / 轻雾 / 浓雾三档，仅对浓雾（雾指数≥45）触发两项物理增强：\n1）暗通道先验 (DCP)：反推雾浓度并剥离白雾；\n2）CLAHE 均衡：分块拉大局部反差并抑制噪点过放大，突出远距船体与航标轮廓。" },
+          { "number": "02.", "icon": "browser", "title": "基线演进与自建 CNN", "description": "【解决痛点】避免盲目堆砌复杂网络，定量验证卷积特征对雾天海事纹理的必要性。\n【核心原理】在 1,200 个独立目标切片上递进对比三代模型：\n1）决策树（67.25%）与 SVM（76.50%）：依赖全局浅层像素特征，易受雾霾干扰；\n2）自建 3 层 CNN：通过多层卷积核逐级提取局部边缘与船体结构特征，将准确率跃升至 94.42%，小型浮标 F1 达 0.8786。" },
+          { "number": "03.", "icon": "paint-brush", "title": "领域自适应 YOLOv8n", "description": "【解决痛点】去雾后图像纹理变锐利，若直接送入原图模型会产生“域偏移”导致掉点。\n【核心原理】采用轻量级单阶段检测模型 YOLOv8n——整图一次送入骨干网络与多尺度特征金字塔预测目标框与类别，兼顾小目标与 CPU 速度：\n1）双域并行微调：分别在原图与去雾集微调 60 轮生成双权重；\n2）K-means 分级路由：浓雾走去雾权重、晴/轻雾直通原图，测试集 mAP@0.5 从 56.58% 升至 57.16%，查准率由 60.06% 跃升至 72.84%。" },
+          { "number": "04.", "icon": "lifebuoy", "title": "ROI 围栏与荧光标注", "description": "【解决痛点】岸基固定监控存在天空反光与近岸码头杂物，易产生背景误报，且密集船只易互相遮挡。\n【核心原理】\n1）航道 ROI 电子围栏：利用固定视角先验划定有效水域，自动滤除天空云影与近岸杂物误检；\n2）防遮挡荧光标注：采用高对比度荧光青/绿/黄三色区分货船/客船/浮标，标签自动避让重叠框，CPU 单帧端到端耗时约 165 ms。" }
+        ]
+      },
+      "nova-team": {
+        "title": "三人协作与工程落地",
+        "description": "围绕琼州海峡真实海事监管需求，团队分工完成数据集清洗划分、去雾与多代检测模型搭建、以及交互式全栈系统交付。",
+        "image": "/assets/images/t001-nova/cnn_cm.png",
+        "imageAlt": "自建 CNN 独立测试集混淆矩阵",
+        "checks": ["马希伦 · PPT 制作与流程设计", "陈盈 · 数据整理与说明书撰写", "刘梓仪 · 模型搭建与网站开发"],
+        "teamCount": "3人",
+        "teamLabel": "核心研发团队",
+        "teamAriaLabel": "项目团队",
+        "teamAvatars": [
+          { "src": "/assets/images/t001-nova/t001-nova-avatar-01@220.webp", "alt": "马希伦" },
+          { "src": "/assets/images/t001-nova/t001-nova-avatar-02@220.webp", "alt": "陈盈" },
+          { "src": "/assets/images/t001-nova/t001-nova-avatar-03@220.webp", "alt": "刘梓仪" }
+        ],
+        "buttonLabel": "查看团队分工",
+        "buttonHref": "#opinie"
+      },
+      "faq3": {
+        "title": "模型设计与工程常见问题",
+        "description": "关于数据集划分、双模型自动匹配与无独显部署的关键设计说明。",
+        "tagline": "技术问答",
+        "items": [
+          { "q": "为什么同时保留标准原图与去雾增强两套检测模型？", "a": "在浓雾下，去雾预处理能抑制背景散射误检使查准率提升 +3.6%（0.6466 → 0.6826）；而在晴朗图像上强行去雾会放大海面波纹噪声。系统根据是否开启去雾自动匹配对应训练域权重，确保训练与推理分布一致。" },
+          { "q": "为什么不把全部数据混在一起随机划分，而是单独留出跨时段测试集？", "a": "为了严格防止测试集泄露并检验跨时段泛化能力，我们将前序采集时段的 1,434 张图像按 8:2 划分出训练集（1,148 张）与验证集（286 张）用于早停选优，将另一独立时段的 318 张图像（2,182 个标注框）全程封存作为跨时段独立测试集。" },
+          { "q": "小型浮标 (Buoy) 识别难点在哪里？如何解决？", "a": "Buoy 在 1920×1080 画面中像素占比极小且数量最少。我们采用高分辨率微调、去雾恢复边缘对比度以及防遮挡紧凑荧光黄标注来提升小目标可读性。" },
+          { "q": "没有 NVIDIA 独立显卡可以在本地流畅运行吗？", "a": "可以。模型已在云端 GPU 完成微调，本地纯 CPU（Intel Core Ultra 5 125H）单帧端到端推理仅需约 165 ms，可在网页工作台流畅交互。" }
+        ]
+      },
+      "testimonial-v2": {
+        "title": "三人协作与工程落地",
+        "description": "围绕琼州海峡真实海事监管需求，团队三人分工完成数据清洗划分、多代模型搭建评估与全栈交互系统交付。",
+        "tagline": "团队分工",
+        "avatarAltPrefix": "成员",
+        "items": [
+          { "quote": "负责系统技术路线与工程处理流程图（能见度评估→去雾增强→目标检测→ROI 过滤）设计；统筹整理实验结果图表、消融对比数据与典型案例素材，完成汇报 PPT 制作与答辩演练。", "author": "马希伦", "initials": "马", "role": "PPT 制作与流程设计", "avatar": "/assets/images/t001-nova/t001-nova-avatar-01@220.webp" },
+          { "quote": "负责琼州海峡港口实景监控数据集的调研筛选、标注核查、异常过滤及 8:2 规范划分；开展数据分布统计与能见度特征梳理，并完成《项目说明书》全文撰写、图表整合与定稿。", "author": "陈盈", "initials": "陈", "role": "数据整理与说明书撰写", "avatar": "/assets/images/t001-nova/t001-nova-avatar-02@220.webp" },
+          { "quote": "负责去雾预处理、传统基线、自建轻量 CNN 与 YOLOv8n 消融微调的模型搭建及独立测试集评估；完成交互式海事识别网站开发、功能测试与云端部署。", "author": "刘梓仪", "initials": "刘", "role": "模型搭建与网站开发", "avatar": "/assets/images/t001-nova/t001-nova-avatar-03@220.webp" }
+        ]
+      }
+    },
+    "footer": {
+      "eyebrow": "琼州智眸 · 海事视觉监测平台",
+      "heading": "开始在线海事视觉巡检",
+      "description": "上传琼州海峡监控画面或抽样测试集，实时体验去雾增强与荧光目标定位。",
+      "primaryLabel": "进入巡检工作台",
+      "primaryHref": "#inspect-workbench",
+      "secondaryLabel": "GitHub 开源仓库",
+      "secondaryHref": "https://github.com/Eda0641/qiongzhou-maritime-ai",
+      "legalLinks": [
+        { "label": "GitHub 仓库", "href": "https://github.com/Eda0641/qiongzhou-maritime-ai" }
+      ],
+      "footerLinks": [
+        { "label": "巡检工作台", "href": "#inspect-workbench" },
+        { "label": "核心技术", "href": "#services" },
+        { "label": "实验成果", "href": "#realizacje" },
+        { "label": "团队分工", "href": "#opinie" }
+      ],
+      "ariaLegal": "项目链接",
+      "ariaNavigation": "页脚导航",
+      "copyright": "琼州智眸 · 马希伦 / 陈盈 / 刘梓仪",
+      "attributionPrefix": "Template: ",
+      "attributionLinkLabel": "Nova Astro",
+      "attributionLinkHref": "https://github.com/themewagon/nova-astro"
+    }
+  },
+  "en": {
+    "page": {
+      "title": "琼州智眸 | 琼州海峡海事目标智能识别系统",
+      "description": "面向琼州海峡通航密集与极端大雾场景，融合暗通道先验去雾、多代视觉模型对比与航道 ROI 围栏，精准识别货船、客船与小型浮标。",
+      "heading": "琼州海峡海事目标智能识别系统"
+    },
+    "demoBanner": {
+      "label": "琼州智眸 · 琼州海峡海事视觉监测与能见度增强平台",
+      "downloadLabel": "GitHub 仓库",
+      "downloadHref": "https://github.com/Eda0641/qiongzhou-maritime-ai",
+      "customizeLabel": "在线巡检工作台",
+      "customizeHref": "#inspect-workbench"
+    },
+    "navigation": {
+      "menu": [
+        { "label": "巡检工作台", "href": "#inspect-workbench" },
+        { "label": "实验成果", "href": "#realizacje" },
+        { "label": "核心技术", "href": "#services" },
+        { "label": "团队分工", "href": "#opinie" }
+      ],
+      "cta": {
+        "label": "立即检测",
+        "hoverLabel": "开始巡检",
+        "href": "#inspect-workbench"
+      },
+      "aria": {
+        "menuOpen": "打开导航菜单",
+        "menuClose": "关闭菜单",
+        "menuExpand": "展开子菜单",
+        "navMain": "主导航",
+        "drawer": "导航抽屉"
+      },
+      "languageLabel": "语言"
+    },
+    "sections": {
+      "nova-hero-wireframe": {
+        "eyebrow": "海事视觉 / 图像去雾 / 目标识别",
+        "heading": "琼州海峡海事目标",
+        "headingAccent": "智能识别系统",
+        "description": "针对琼州海峡通航密集、大雾频发、船只相互遮挡及近岸杂物干扰等海事监管痛点，融合暗通道先验去雾、多代视觉模型对比与航道 ROI 电子围栏，实现货船、客船与小型浮标的精准识别。",
+        "primaryCTA": { "label": "在线巡检演示", "href": "#inspect-workbench" },
+        "secondaryCTA": { "label": "查看实验成果", "href": "#realizacje" },
+        "trustedBy": "核心技术栈",
+        "trustItems": ["YOLOv8n", "PyTorch", "DCP+CLAHE", "K-means", "ROI围栏"],
+        "image": "/assets/images/t001-nova/hero-maritime.png",
+        "imageAlt": "琼州海峡浓雾监控画面去雾前后对比",
+        "stats": [
+          { "value": "1,752 张", "label": "1920×1080 实景高清图像" },
+          { "value": "94.42%", "label": "自建 CNN 切片分类准确率" },
+          { "value": "+3.6%", "label": "去雾后检测查准率提升" },
+          { "value": "318 张", "label": "独立盲测集严格验证" }
+        ]
+      },
+      "nova-projects": {
+        "title": "实验成果与可视化验证",
+        "description": "按「数据剖析 → 模型对比 → 消融效果」三阶段呈现核心实测成果，每张图均配答辩要点说明，点击可全屏放大。",
+        "linkLabel": "进入在线工作台",
+        "linkHref": "#inspect-workbench",
+        "items": [
+          { "group": "数据剖析", "category": "数据分布与泛化检验", "title": "三类目标跨时段分布偏移", "summary": "训练集与验证集（1,434 张）中货船居多（4,371 框），而跨时段独立测试集（318 张）以客船为主（1,449 框）且浮标最少（239 框）。我们不打乱混分、坚持跨时段独立测试，正是为了真实检验模型在航道船型分布变化下的泛化能力。", "image": "/assets/images/t001-nova/class_dist.png", "alt": "训练集、验证集与测试集的三类目标框数量分布" },
+          { "group": "数据剖析", "category": "气象分级 · K-means", "title": "监控画面能见度聚类分布", "summary": "利用图像对比度与暗通道均值做 K-means 聚类，将 1,752 张图自动分为晴朗、轻雾、浓雾三档。结果显示轻浓雾样本合计占比超 85%，直接论证了引入去雾预处理的必要性。", "image": "/assets/images/t001-nova/visibility_kmeans.png", "alt": "基于对比度与暗通道均值的 K-means 能见度聚类" },
+          { "group": "模型对比", "category": "深度学习 · Custom-CNN", "title": "自建 CNN 训练收敛曲线", "summary": "在 1,200 个目标切片上对比传统基线与自建 3 层 CNN：网络在 12 轮内平稳收敛、无过拟合，测试准确率从决策树 67.25%、SVM 76.50% 跃升至 94.42%，证明卷积空间特征的强大表征力。", "image": "/assets/images/t001-nova/cnn_curve.png", "alt": "自建 CNN 训练损失与验证准确率曲线" },
+          { "group": "模型对比", "category": "分类评估 · 小目标突破", "title": "自建 CNN 测试集混淆矩阵", "summary": "混淆矩阵显示货船与客船区分度极高，最难的小型浮标 (Buoy) F1 分数从传统 SVM 的 0.4229 大幅跃升至 0.8786，有效解决了传统手工特征在小目标上容易混淆的痛点。", "image": "/assets/images/t001-nova/cnn_cm.png", "alt": "自建 CNN 独立测试集混淆矩阵" },
+          { "group": "消融效果", "category": "消融量化 · YOLOv8n", "title": "原图微调 vs 去雾微调指标对比", "summary": "在 318 张独立测试集上的消融实验表明：去雾微调模型有效抑制了雾天散射误报，使查准率显著提升 +3.6%（0.6466 → 0.6826）；而晴天强去雾会放大波纹噪声，因此系统采用“按需去雾+自动匹配权重”策略。", "image": "/assets/images/t001-nova/ablation_chart.png", "alt": "YOLOv8n 原图微调与去雾增强微调消融指标柱状图" },
+          { "group": "消融效果", "category": "浓雾实测 · 荧光标注", "title": "浓雾测试集去雾前后检测对比", "summary": "左图为原始浓雾画面直接检测，右图为暗通道+CLAHE去雾后检测。可见去雾有效找回了雾中漏检目标，配合防遮挡紧凑荧光框（青=货船、绿=客船、黄=浮标）与航道 ROI 围栏，大幅提升可辨识度。", "image": "/assets/images/t001-nova/fog_compare_1.png", "alt": "浓雾测试集原图与去雾增强检测对比图" }
+        ]
+      },
+      "nova-services": {
+        "title": "四步核心技术链路",
+        "description": "围绕「大雾看不清 → 特征怎么提 → 小目标防漏检 → 近岸防误报」四大问题递进设计，方便对照讲解与复现。",
+        "linkLabel": "进入在线工作台验证",
+        "linkHref": "#inspect-workbench",
+        "items": [
+          { "number": "01.", "icon": "palette", "title": "雾度评估与去雾增强", "description": "【解决痛点】琼州海峡海雾浓重、海天交界灰白，目标边缘发虚极易漏检；但晴朗/夜间图强行去雾又会放大噪点。\n【核心原理】先用 K-means 无监督聚类将海面分为晴朗 / 轻雾 / 浓雾三档，仅对浓雾（雾指数≥45）触发两项物理增强：\n1）暗通道先验 (DCP)：反推雾浓度并剥离白雾；\n2）CLAHE 均衡：分块拉大局部反差并抑制噪点过放大，突出远距船体与航标轮廓。" },
+          { "number": "02.", "icon": "browser", "title": "基线演进与自建 CNN", "description": "【解决痛点】避免盲目堆砌复杂网络，定量验证卷积特征对雾天海事纹理的必要性。\n【核心原理】在 1,200 个独立目标切片上递进对比三代模型：\n1）决策树（67.25%）与 SVM（76.50%）：依赖全局浅层像素特征，易受雾霾干扰；\n2）自建 3 层 CNN：通过多层卷积核逐级提取局部边缘与船体结构特征，将准确率跃升至 94.42%，小型浮标 F1 达 0.8786。" },
+          { "number": "03.", "icon": "paint-brush", "title": "领域自适应 YOLOv8n", "description": "【解决痛点】去雾后图像纹理变锐利，若直接送入原图模型会产生“域偏移”导致掉点。\n【核心原理】采用轻量级单阶段检测模型 YOLOv8n——整图一次送入骨干网络与多尺度特征金字塔预测目标框与类别，兼顾小目标与 CPU 速度：\n1）双域并行微调：分别在原图与去雾集微调 60 轮生成双权重；\n2）K-means 分级路由：浓雾走去雾权重、晴/轻雾直通原图，测试集 mAP@0.5 从 56.58% 升至 57.16%，查准率由 60.06% 跃升至 72.84%。" },
+          { "number": "04.", "icon": "lifebuoy", "title": "ROI 围栏与荧光标注", "description": "【解决痛点】岸基固定监控存在天空反光与近岸码头杂物，易产生背景误报，且密集船只易互相遮挡。\n【核心原理】\n1）航道 ROI 电子围栏：利用固定视角先验划定有效水域，自动滤除天空云影与近岸杂物误检；\n2）防遮挡荧光标注：采用高对比度荧光青/绿/黄三色区分货船/客船/浮标，标签自动避让重叠框，CPU 单帧端到端耗时约 165 ms。" }
+        ]
+      },
+      "nova-team": {
+        "title": "三人协作与工程落地",
+        "description": "围绕琼州海峡真实海事监管需求，团队分工完成数据集清洗划分、去雾与多代检测模型搭建、以及交互式全栈系统交付。",
+        "image": "/assets/images/t001-nova/cnn_cm.png",
+        "imageAlt": "自建 CNN 独立测试集混淆矩阵",
+        "checks": ["马希伦 · PPT 制作与流程设计", "陈盈 · 数据整理与说明书撰写", "刘梓仪 · 模型搭建与网站开发"],
+        "teamCount": "3人",
+        "teamLabel": "核心研发团队",
+        "teamAriaLabel": "项目团队",
+        "teamAvatars": [
+          { "src": "/assets/images/t001-nova/t001-nova-avatar-01@220.webp", "alt": "马希伦" },
+          { "src": "/assets/images/t001-nova/t001-nova-avatar-02@220.webp", "alt": "陈盈" },
+          { "src": "/assets/images/t001-nova/t001-nova-avatar-03@220.webp", "alt": "刘梓仪" }
+        ],
+        "buttonLabel": "查看团队分工",
+        "buttonHref": "#opinie"
+      },
+      "faq3": {
+        "title": "模型设计与工程常见问题",
+        "description": "关于数据集划分、双模型自动匹配与无独显部署的关键设计说明。",
+        "tagline": "技术问答",
+        "items": [
+          { "q": "为什么同时保留标准原图与去雾增强两套检测模型？", "a": "在浓雾下，去雾预处理能抑制背景散射误检使查准率提升 +3.6%（0.6466 → 0.6826）；而在晴朗图像上强行去雾会放大海面波纹噪声。系统根据是否开启去雾自动匹配对应训练域权重，确保训练与推理分布一致。" },
+          { "q": "为什么不把全部数据混在一起随机划分，而是单独留出跨时段测试集？", "a": "为了严格防止测试集泄露并检验跨时段泛化能力，我们将前序采集时段的 1,434 张图像按 8:2 划分出训练集（1,148 张）与验证集（286 张）用于早停选优，将另一独立时段的 318 张图像（2,182 个标注框）全程封存作为跨时段独立测试集。" },
+          { "q": "小型浮标 (Buoy) 识别难点在哪里？如何解决？", "a": "Buoy 在 1920×1080 画面中像素占比极小且数量最少。我们采用高分辨率微调、去雾恢复边缘对比度以及防遮挡紧凑荧光黄标注来提升小目标可读性。" },
+          { "q": "没有 NVIDIA 独立显卡可以在本地流畅运行吗？", "a": "可以。模型已在云端 GPU 完成微调，本地纯 CPU（Intel Core Ultra 5 125H）单帧端到端推理仅需约 165 ms，可在网页工作台流畅交互。" }
+        ]
+      },
+      "testimonial-v2": {
+        "title": "三人协作与工程落地",
+        "description": "围绕琼州海峡真实海事监管需求，团队三人分工完成数据清洗划分、多代模型搭建评估与全栈交互系统交付。",
+        "tagline": "团队分工",
+        "avatarAltPrefix": "成员",
+        "items": [
+          { "quote": "负责系统技术路线与工程处理流程图（能见度评估→去雾增强→目标检测→ROI 过滤）设计；统筹整理实验结果图表、消融对比数据与典型案例素材，完成汇报 PPT 制作与答辩演练。", "author": "马希伦", "initials": "马", "role": "PPT 制作与流程设计", "avatar": "/assets/images/t001-nova/t001-nova-avatar-01@220.webp" },
+          { "quote": "负责琼州海峡港口实景监控数据集的调研筛选、标注核查、异常过滤及 8:2 规范划分；开展数据分布统计与能见度特征梳理，并完成《项目说明书》全文撰写、图表整合与定稿。", "author": "陈盈", "initials": "陈", "role": "数据整理与说明书撰写", "avatar": "/assets/images/t001-nova/t001-nova-avatar-02@220.webp" },
+          { "quote": "负责去雾预处理、传统基线、自建轻量 CNN 与 YOLOv8n 消融微调的模型搭建及独立测试集评估；完成交互式海事识别网站开发、功能测试与云端部署。", "author": "刘梓仪", "initials": "刘", "role": "模型搭建与网站开发", "avatar": "/assets/images/t001-nova/t001-nova-avatar-03@220.webp" }
+        ]
+      }
+    },
+    "footer": {
+      "eyebrow": "琼州智眸 · 海事视觉监测平台",
+      "heading": "开始在线海事视觉巡检",
+      "description": "上传琼州海峡监控画面或抽样测试集，实时体验去雾增强与荧光目标定位。",
+      "primaryLabel": "进入巡检工作台",
+      "primaryHref": "#inspect-workbench",
+      "secondaryLabel": "GitHub 开源仓库",
+      "secondaryHref": "https://github.com/Eda0641/qiongzhou-maritime-ai",
+      "legalLinks": [
+        { "label": "GitHub 仓库", "href": "https://github.com/Eda0641/qiongzhou-maritime-ai" }
+      ],
+      "footerLinks": [
+        { "label": "巡检工作台", "href": "#inspect-workbench" },
+        { "label": "核心技术", "href": "#services" },
+        { "label": "实验成果", "href": "#realizacje" },
+        { "label": "团队分工", "href": "#opinie" }
+      ],
+      "ariaLegal": "项目链接",
+      "ariaNavigation": "页脚导航",
+      "copyright": "琼州智眸 · 马希伦 / 陈盈 / 刘梓仪",
+      "attributionPrefix": "Template: ",
+      "attributionLinkLabel": "Nova Astro",
+      "attributionLinkHref": "https://github.com/themewagon/nova-astro"
+    }
+  }
+}
