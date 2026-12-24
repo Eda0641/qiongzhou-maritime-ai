@@ -4,6 +4,7 @@ Nova Astro 动态海事识别后端服务（基于 Starlette + Uvicorn）。
 
 from __future__ import annotations
 
+import os
 import sys
 import threading
 import webbrowser
@@ -31,10 +32,12 @@ app = Starlette(
 
 
 def main() -> None:
+    host = os.environ.get("HOST", "127.0.0.1")
+    port = int(os.environ.get("PORT", "8000"))
     if "--no-browser" not in sys.argv:
-        threading.Timer(1.2, lambda: webbrowser.open("http://127.0.0.1:8000")).start()
-    print("正在启动 琼州智眸 (Nova Astro + 字节系字体动态版): http://127.0.0.1:8000")
-    uvicorn.run(app, host="127.0.0.1", port=8000, log_level="info")
+        threading.Timer(1.2, lambda: webbrowser.open(f"http://127.0.0.1:{port}")).start()
+    print(f"正在启动 琼州智眸 (Nova Astro + 字节系字体动态版): http://{host}:{port}")
+    uvicorn.run(app, host=host, port=port, log_level="info")
 
 
 if __name__ == "__main__":
