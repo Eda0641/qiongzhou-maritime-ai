@@ -35,13 +35,11 @@
           </select>
         </div>
         <div>
-          <label for="nv_dehaze" class="block text-sm font-medium text-[#161616] mb-1.5">去雾模式（自动匹配模型）</label>
+          <label for="nv_dehaze" class="block text-sm font-medium text-[#161616] mb-1.5">雾天增强模式</label>
           <select id="nv_dehaze" class="w-full rounded-xl border border-[#ddd4c9] bg-[#fffdf9] px-3 py-2 text-sm text-[#161616]">
-            <option value="auto" selected>智能自适应（浓雾自动去雾，推荐）</option>
-            <option value="dcp_clahe">强制：暗通道 + CLAHE</option>
-            <option value="dcp">强制：暗通道先验 (DCP)</option>
-            <option value="clahe">强制：直方图均衡 (CLAHE)</option>
-            <option value="none">关闭去雾（标准原图模式）</option>
+            <option value="auto" selected>智能自适应（推荐）</option>
+            <option value="dcp_clahe">浓雾增强模式</option>
+            <option value="none">标准原图模式</option>
           </select>
         </div>
         <div>
@@ -175,19 +173,20 @@
 
       try {
         const res = await fetch("/api/inspect", { method: "POST", body: fd });
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const d = await res.json();
-        if (res.ok) {
-          document.getElementById("nv_before")?.setAttribute("src", "data:image/jpeg;base64," + d.before_b64);
-          document.getElementById("nv_after")?.setAttribute("src", "data:image/jpeg;base64," + d.after_b64);
-          const vis = document.getElementById("nv_m_vis"); if (vis) vis.textContent = d.visibility_label;
-          const fog = document.getElementById("nv_m_fog"); if (fog) fog.textContent = "雾指数 " + d.fog_score + " · " + d.model_desc;
-          const c1 = document.getElementById("nv_m_cargo"); if (c1) c1.textContent = d.counts.Cargo_ship + " 艘";
-          const c2 = document.getElementById("nv_m_pass"); if (c2) c2.textContent = d.counts.Passenger_ship + " 艘";
-          const c3 = document.getElementById("nv_m_buoy"); if (c3) c3.textContent = d.counts.Buoy + " 个";
-          const tm = document.getElementById("nv_m_time"); if (tm) tm.textContent = d.total_ms + " ms";
-          const ri = document.getElementById("nv_m_roi"); if (ri) ri.textContent = "已屏蔽杂物 " + d.filtered_cnt + " 个";
-          if (pill) pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#2f6b4f]"></span><span>检测完成 (' + d.resolution + ')</span>';
-        }
+        document.getElementById("nv_before")?.setAttribute("src", "data:image/jpeg;base64," + d.before_b64);
+        document.getElementById("nv_after")?.setAttribute("src", "data:image/jpeg;base64," + d.after_b64);
+        const vis = document.getElementById("nv_m_vis"); if (vis) vis.textContent = d.visibility_label;
+        const fog = document.getElementById("nv_m_fog"); if (fog) fog.textContent = "雾指数 " + d.fog_score + " · " + d.model_desc;
+        const c1 = document.getElementById("nv_m_cargo"); if (c1) c1.textContent = d.counts.Cargo_ship + " 艘";
+        const c2 = document.getElementById("nv_m_pass"); if (c2) c2.textContent = d.counts.Passenger_ship + " 艘";
+        const c3 = document.getElementById("nv_m_buoy"); if (c3) c3.textContent = d.counts.Buoy + " 个";
+        const tm = document.getElementById("nv_m_time"); if (tm) tm.textContent = d.total_ms + " ms";
+        const ri = document.getElementById("nv_m_roi"); if (ri) ri.textContent = "已屏蔽杂物 " + d.filtered_cnt + " 个";
+        if (pill) pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#2f6b4f]"></span><span>检测完成 (' + d.resolution + ')</span>';
+      } catch {
+        if (pill) pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#b42318]"></span><span>请通过 启动Nova网页.bat 启动服务</span>';
       } finally {
         runBtn.removeAttribute("disabled");
         runBtn.textContent = "开始智能巡检";
@@ -196,6 +195,9 @@
 
     runBtn?.addEventListener("click", runInspect);
     sampleEl?.addEventListener("change", () => { if (fileEl) fileEl.value = ""; runInspect(); });
+    fileEl?.addEventListener("change", () => { if (fileEl?.files?.[0]) runInspect(); });
+    dehazeEl?.addEventListener("change", runInspect);
+    roiEl?.addEventListener("change", runInspect);
     loadSamples();
   })();
 </script>

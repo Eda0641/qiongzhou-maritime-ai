@@ -43,7 +43,11 @@ const items = props.items ?? jsonData.items;
               <Text tag="span" variant="accent-label" class="nova-service-number">{item.number}</Text>
               <Heading tag="h3" variant="feature-title" class="nova-service-title">{item.title}</Heading>
             </div>
-            <Text variant="body" class="nova-service-description">{item.description}</Text>
+            <div class="nova-service-description space-y-1.5">
+              {item.description.split("\n").map((line) => (
+                <Text tag="p" variant="body" class="m-0 leading-relaxed">{line}</Text>
+              ))}
+            </div>
           </div>
         </article>
       ))}

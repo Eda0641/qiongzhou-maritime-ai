@@ -338,6 +338,58 @@ const mainPaddingStyle = fullBleedTop
 
 		{/* The motion engine owns all reveal timing and reinitializes after View Transitions. */}
 		{clientRuntime && <script is:inline data-astro-rerun src="/js/motion.js" defer></script>}
+		{clientRuntime && (
+			<style is:global>
+				@media (prefers-reduced-motion: no-preference) {
+					.scroll-reveal-pending {
+						opacity: 0;
+						transform: translateY(24px);
+						transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+					}
+					.scroll-reveal-visible {
+						opacity: 1;
+						transform: translateY(0);
+					}
+				}
+			</style>
+		)}
+		{clientRuntime && (
+			<script is:inline>
+				(function () {
+					function initScrollReveal() {
+						if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+						if (!('IntersectionObserver' in window)) return;
+						var targets = document.querySelectorAll(
+							'main > section:not(:first-of-type), .nova-service-card, .gallery-card, #inspect-workbench .rounded-2xl, .team-card'
+						);
+						var io = new IntersectionObserver(
+							function (entries) {
+								entries.forEach(function (entry) {
+									if (entry.isIntersecting) {
+										entry.target.classList.remove('scroll-reveal-pending');
+										entry.target.classList.add('scroll-reveal-visible');
+										io.unobserve(entry.target);
+									}
+								});
+							},
+							{ threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+						);
+						targets.forEach(function (el, idx) {
+							if (el.classList.contains('scroll-reveal-visible')) return;
+							var rect = el.getBoundingClientRect();
+							if (rect.top < window.innerHeight * 0.92) return;
+							el.classList.add('scroll-reveal-pending');
+							if (el.classList.contains('nova-service-card') || el.classList.contains('gallery-card') || el.classList.contains('team-card')) {
+								el.style.transitionDelay = ((idx % 4) * 85) + 'ms';
+							}
+							io.observe(el);
+						});
+					}
+					document.addEventListener('DOMContentLoaded', initScrollReveal);
+					document.addEventListener('astro:page-load', initScrollReveal);
+				})();
+			</script>
+		)}
 		<!-- Fix page "sliding": global scroll-behavior:smooth (core.css) causes
 		     View Transition to ANIMATE scroll to top instead of jumping after
 		     inserting new page. We disable smooth only during transition and
