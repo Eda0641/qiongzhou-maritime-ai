@@ -1,7 +1,6 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import PageBuilder from "@components/PageBuilder.astro";
-import MaritimeWorkbench from "@components/MaritimeWorkbench.astro";
 import type { PageConfig } from "@/types/config";
 import { pageModules } from "@data/pages/_registry";
 import { BUILD_SCOPE, SITE_LOCALE } from "../../site.config.mjs";
@@ -80,5 +79,4 @@ const footerVariant = footerSection?.variant;
   lang={locale}
 >
   <PageBuilder heading={resolvedHeading} sections={config.sections} locale={locale} />
-  {slug === "index" && <MaritimeWorkbench />}
 </Layout>
