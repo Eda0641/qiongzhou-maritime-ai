@@ -2,10 +2,8 @@
 FROM node:22-slim AS web-builder
 WORKDIR /build/web_nova
 ENV ASTRO_TELEMETRY_DISABLED=1
-COPY web_nova/package.json web_nova/package-lock.json ./
-RUN npm ci
 COPY web_nova/ ./
-RUN npm run build
+RUN npm ci && npm run build
 
 # Stage 2: Python + Starlette/Uvicorn + YOLOv8n inference server
 FROM python:3.11-slim
